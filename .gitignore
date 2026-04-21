@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.env
+.vscode/
+.antigravity/
+video.mp4
+# Excluir archivos de video muy grandes si volvieras a ponerlos
+*.mp4.bak

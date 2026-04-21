@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teoría · Preparación de Mamaderas</title>
+  <meta name="description" content="Módulo interactivo de teoría sobre la preparación correcta de mamaderas. Aprende mientras ves el video con preguntas en tiempo real.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* =============================================
+       DESIGN TOKENS
+    ============================================= */
+    :root {
+      --bg-deep:        #0a0e1a;
+      --bg-surface:     #111827;
+      --bg-card:        #1a2235;
+      --bg-card-hover:  #1e2a40;
+      --border-subtle:  rgba(255,255,255,0.07);
+      --border-mid:     rgba(255,255,255,0.13);
+
+      --accent:         #38bdf8;   /* sky-400 */
+      --accent-glow:    rgba(56,189,248,0.25);
+      --accent-2:       #818cf8;   /* indigo-400 */
+      --accent-2-glow:  rgba(129,140,248,0.2);
+
+      --correct:        #22c55e;
+      --correct-bg:     rgba(34,197,94,0.12);
+      --incorrect:      #ef4444;
+      --incorrect-bg:   rgba(239,68,68,0.12);
+      --bonus:          #f59e0b;
+      --bonus-bg:       rgba(245,158,11,0.12);
+
+      --text-white:     #f1f5f9;
+      --text-muted:     #94a3b8;
+      --text-dim:       #64748b;
+
+      --radius-sm:      8px;
+      --radius-md:      14px;
+      --radius-lg:      20px;
+      --radius-xl:      28px;
+
+      --shadow-card:    0 4px 24px rgba(0,0,0,0.4);
+      --shadow-glow:    0 0 40px var(--accent-glow);
+
+      --transition:     0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-deep);
+      color: var(--text-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =============================================
+       ANIMATED BACKGROUND
+    ============================================= */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(56,189,248,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 60% at 80% 80%, rgba(129,140,248,0.07) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =============================================
+       HEADER
+    ============================================= */
+    .page-header {
+      position: relative;
+      z-index: 10;
+      padding: clamp(28px, 5vw, 52px) clamp(16px, 5vw, 48px) clamp(20px, 4vw, 36px);
+      text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.25);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    .header-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.4; transform: scale(0.6); }
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      background: linear-gradient(135deg, var(--text-white) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: clamp(0.88rem, 2vw, 1.05rem);
+      font-weight: 400;
+      max-width: 520px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    /* =============================================
+       SCORE STRIP
+    ============================================= */
+    .score-strip {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 20px;
+      background: rgba(56,189,248,0.05);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .score-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .score-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.3s, color 0.3s;
+    }
+
+    .score-value.bump {
+      transform: scale(1.35);
+      color: var(--correct);
+    }
+
+    .score-pts {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    /* =============================================
+       MAIN LEARNING LAYOUT
+    ============================================= */
+    .learning-wrapper {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      grid-template-rows: auto;
+      gap: 0;
+      height: calc(100vh - 170px);
+      min-height: 480px;
+    }
+
+    /* =============================================
+       VIDEO PANEL
+    ============================================= */
+    .video-panel {
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    .video-container {
+      position: relative;
+      flex: 1;
+      background: #000;
+      overflow: hidden;
+    }
+
+    video#mainVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* OVERLAY al pausar para quiz */
+    .video-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10,14,26,0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition);
+    }
+
+    .video-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .video-overlay-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(56,189,248,0.15);
+      border: 2px solid rgba(56,189,248,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .video-overlay-icon svg {
+      width: 32px; height: 32px;
+      color: var(--accent);
+      fill: var(--accent);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    /* Progress bar de video */
+    .video-progress-bar {
+      height: 3px;
+      background: rgba(255,255,255,0.08);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .video-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      width: 0%;
+      transition: width 0.3s linear;
+      position: relative;
+    }
+
+    /* Markers de preguntas en la barra */
+    .progress-marker {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      border: 2px solid var(--bg-deep);
+      cursor: help;
+      transition: transform var(--transition);
+    }
+
+    .progress-marker:hover { transform: translate(-50%, -50%) scale(1.5); }
+    .progress-marker.answered { background: var(--correct); }
+
+    /* Info bar bajo el video */
+    .video-info-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .video-time {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .questions-counter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    .questions-counter span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--bg-deep);
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    /* =============================================
+       QUIZ PANEL (derecha)
+    ============================================= */
+    .quiz-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .quiz-panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .quiz-panel-header h2 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    /* ESTADO IDLE (esperando pregunta) */
+    .quiz-idle {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    .quiz-idle-icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(56,189,248,0.08);
+      border: 1px solid rgba(56,189,248,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quiz-idle-icon svg {
+      width: 28px; height: 28px;
+      stroke: var(--accent);
+      fill: none;
+    }
+
+    .quiz-idle h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+
+    .quiz-idle p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* Timeline de progreso de preguntas */
+    .quiz-timeline {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .quiz-timeline-title {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+    }
+
+    .timeline-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .timeline-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--border-mid);
+      border: 2px solid transparent;
+      transition: all var(--transition);
+      cursor: default;
+    }
+
+    .timeline-dot.correct  { background: var(--correct); }
+    .timeline-dot.incorrect { background: var(--incorrect); }
+    .timeline-dot.bonus    { background: var(--bonus); }
+    .timeline-dot.active   {
+      background: transparent;
+      border-color: var(--accent);
+      animation: ring-pulse 1.2s infinite;
+    }
+
+    @keyframes ring-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0.4); }
+      50%       { box-shadow: 0 0 0 4px rgba(56,189,248,0); }
+    }
+
+    /* =============================================
+       TARJETA DE PREGUNTA ACTIVA
+    ============================================= */
+    .quiz-active {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .question-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+      gap: 16px;
+    }
+
+    .question-card::-webkit-scrollbar { width: 4px; }
+    .question-card::-webkit-scrollbar-track { background: transparent; }
+    .question-card::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 2px; }
+
+    .question-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 100px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      align-self: flex-start;
+    }
+
+    .question-type-badge.normal {
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.3);
+      color: var(--accent);
+    }
+
+    .question-type-badge.bonus {
+      background: rgba(245,158,11,0.12);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: var(--bonus);
+    }
+
+    .question-type-badge .badge-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .question-text {
+      font-size: clamp(0.9rem, 2vw, 1rem);
+      font-weight: 600;
+      line-height: 1.6;
+      color: var(--text-white);
+      letter-spacing: -0.01em;
+    }
+
+    /* =============================================
+       BOTONES DE RESPUESTA
+    ============================================= */
+    .answer-options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .answer-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,0.03);
+      color: var(--text-white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .answer-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .answer-btn:hover:not(:disabled) {
+      border-color: rgba(56,189,248,0.4);
+      background: rgba(56,189,248,0.07);
+      transform: translateX(3px);
+    }
+
+    .answer-btn:hover:not(:disabled)::before { opacity: 0.05; }
+
+    .answer-btn .option-letter {
+      flex-shrink: 0;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      transition: all var(--transition);
+      position: relative;
+      z-index: 1;
+    }
+
+    .answer-btn .option-text {
+      position: relative;
+      z-index: 1;
+      padding-top: 2px;
+    }
+
+    .answer-btn:hover:not(:disabled) .option-letter {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(56,189,248,0.1);
+    }
+
+    /* Estados de respuesta */
+    .answer-btn.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      animation: reveal-correct 0.4s ease forwards;
+    }
+
+    .answer-btn.correct .option-letter {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #fff;
+    }
+
+    .answer-btn.incorrect {
+      border-color: var(--incorrect);
+      background: var(--incorrect-bg);
+      animation: shake 0.4s ease;
+    }
+
+    .answer-btn.incorrect .option-letter {
+      background: var(--incorrect);
+      border-color: var(--incorrect);
+      color: #fff;
+    }
+
+    /* Marca la correcta cuando el usuario elige mal */
+    .answer-btn.show-correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+    }
+
+    .answer-btn.show-correct .option-letter {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #fff;
+    }
+
+    .answer-btn:disabled { cursor: not-allowed; opacity: 0.7; transform: none !important; }
+
+    @keyframes reveal-correct {
+      0%   { transform: translateX(0); }
+      40%  { transform: translateX(6px); }
+      100% { transform: translateX(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%       { transform: translateX(-6px); }
+      60%       { transform: translateX(5px); }
+    }
+
+    /* =============================================
+       FEEDBACK BANNER
+    ============================================= */
+    .feedback-banner {
+      margin: 0 20px 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all var(--transition);
+      pointer-events: none;
+    }
+
+    .feedback-banner.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .feedback-banner.correct  {
+      background: var(--correct-bg);
+      border: 1px solid rgba(34,197,94,0.3);
+      color: var(--correct);
+    }
+
+    .feedback-banner.incorrect {
+      background: var(--incorrect-bg);
+      border: 1px solid rgba(239,68,68,0.3);
+      color: var(--incorrect);
+    }
+
+    .feedback-banner.bonus {
+      background: var(--bonus-bg);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: var(--bonus);
+    }
+
+    .feedback-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+    /* =============================================
+       ESTADO COMPLETADO
+    ============================================= */
+    .quiz-complete {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .complete-circle {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,197,94,0.15) 0%, transparent 70%);
+      border: 2px solid rgba(34,197,94,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pop-in {
+      0%   { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .complete-circle svg {
+      width: 32px; height: 32px;
+      stroke: var(--correct);
+      fill: none;
+    }
+
+    .complete-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .complete-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .complete-score-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius-md);
+      padding: 14px 28px;
+      margin-top: 8px;
+    }
+
+    .complete-score-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .complete-score-number {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--correct);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .complete-score-max {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* =============================================
+       RESPONSIVE — MOBILE
+    ============================================= */
+    @media (max-width: 860px) {
+      .learning-wrapper {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+        height: auto;
+        min-height: unset;
+      }
+
+      .video-panel {
+        border-right: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+
+      .video-container {
+        height: 56vw;
+        max-height: 340px;
+        flex: none;
+      }
+
+      .quiz-panel {
+        min-height: 380px;
+      }
+
+      .quiz-idle { padding: 24px 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .page-header { padding: 20px 16px 16px; }
+      .score-strip  { gap: 8px; }
+      .video-container { height: 60vw; }
+      .question-card { padding: 16px; }
+      .feedback-banner { margin: 0 16px 12px; }
+      .answer-btn { padding: 10px 13px; }
+    }
+
+    /* =============================================
+       UTILITIES
+    ============================================= */
+    .hidden { display: none !important; }
+
+    /* Smooth-scroll container */
+    .question-card { scroll-behavior: smooth; }
+
+    /* Entrance animation for quiz card */
+    @keyframes slide-in-right {
+      from { transform: translateX(24px); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+
+    .quiz-active {
+      animation: slide-in-right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Entrance animation for idle */
+    @keyframes fade-up {
+      from { transform: translateY(12px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .quiz-idle, .quiz-complete { animation: fade-up 0.4s ease; }
+
+    /* =============================================
+       PROCEDIMIENTOS — STEP-BY-STEP
+    ============================================= */
+    .proc-section {
+      position: relative;
+      z-index: 10;
+      padding: clamp(40px, 6vw, 80px) clamp(16px, 5vw, 48px);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .proc-section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(129,140,248,0.1);
+      border: 1px solid rgba(129,140,248,0.28);
+      border-radius: 100px;
+      padding: 4px 16px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 14px;
+    }
+
+    .proc-section-label::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--accent-2);
+    }
+
+    .proc-heading {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      background: linear-gradient(135deg, var(--text-white) 0%, var(--accent-2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .proc-subheading {
+      color: var(--text-muted);
+      font-size: clamp(0.88rem, 2vw, 1rem);
+      line-height: 1.65;
+      max-width: 600px;
+      margin-bottom: 36px;
+    }
+
+    /* ---- PROGRESS DOTS ---- */
+    .proc-progress {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 32px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .proc-progress::-webkit-scrollbar { height: 0; }
+
+    .proc-step-dot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .proc-step-dot:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: calc(50% + 14px);
+      right: calc(-50% + 14px);
+      height: 2px;
+      background: var(--border-mid);
+      transition: background 0.4s;
+      z-index: 0;
+      width: calc(100% - 60px);
+      min-width: 20px;
+    }
+
+    .proc-step-dot.done:not(:last-child)::after {
+      background: linear-gradient(90deg, var(--accent-2), rgba(129,140,248,0.4));
+    }
+
+    .proc-dot-circle {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 2px solid var(--border-mid);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+      position: relative;
+      z-index: 1;
+    }
+
+    .proc-step-dot.active .proc-dot-circle {
+      border-color: var(--accent-2);
+      background: rgba(129,140,248,0.15);
+      color: var(--accent-2);
+      transform: scale(1.2);
+      box-shadow: 0 0 0 4px rgba(129,140,248,0.15);
+    }
+
+    .proc-step-dot.done .proc-dot-circle {
+      border-color: var(--correct);
+      background: var(--correct);
+      color: #fff;
+    }
+
+    .proc-dot-label {
+      font-size: 0.6rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      white-space: nowrap;
+      letter-spacing: 0.04em;
+      transition: color 0.3s;
+    }
+
+    .proc-step-dot.active .proc-dot-label { color: var(--accent-2); }
+    .proc-step-dot.done  .proc-dot-label  { color: var(--correct); }
+
+    /* ---- CARD WRAPPER ---- */
+    .proc-card-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      min-height: 300px;
+    }
+
+    /* ---- STEP CARD ---- */
+    .proc-card {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: clamp(24px, 4vw, 44px);
+      animation: proc-slide-in 0.38s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .proc-card.active { display: flex; }
+
+    @keyframes proc-slide-in {
+      from { transform: translateX(32px); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+
+    @keyframes proc-slide-in-rev {
+      from { transform: translateX(-32px); opacity: 0; }
+      to   { transform: translateX(0);     opacity: 1; }
+    }
+
+    .proc-card.active.going-back { animation: proc-slide-in-rev 0.38s cubic-bezier(0.4,0,0.2,1); }
+
+    /* card top row */
+    .proc-card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .proc-step-number {
+      flex-shrink: 0;
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(129,140,248,0.2), rgba(56,189,248,0.15));
+      border: 1px solid rgba(129,140,248,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--accent-2);
+    }
+
+    .proc-card-meta { flex: 1; }
+
+    .proc-card-step-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      margin-bottom: 6px;
+    }
+
+    .proc-card-title {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      font-weight: 800;
+      color: var(--text-white);
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+    }
+
+    /* card body text */
+    .proc-card-body {
+      font-size: clamp(0.88rem, 1.8vw, 0.97rem);
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    .proc-card-body strong {
+      color: var(--text-white);
+      font-weight: 600;
+    }
+
+    /* WARNING block */
+    .proc-warning {
+      display: flex;
+      gap: 14px;
+      background: rgba(239,68,68,0.06);
+      border: 1px solid rgba(239,68,68,0.25);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-top: 4px;
+    }
+
+    .proc-warning-icon {
+      flex-shrink: 0;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .proc-warning-content {}
+
+    .proc-warning-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--incorrect);
+      margin-bottom: 5px;
+    }
+
+    .proc-warning-text {
+      font-size: 0.85rem;
+      color: #f87171;
+      line-height: 1.6;
+    }
+
+    /* TIP block */
+    .proc-tip {
+      display: flex;
+      gap: 14px;
+      background: rgba(56,189,248,0.06);
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-top: 4px;
+    }
+
+    .proc-tip-icon {
+      flex-shrink: 0;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: rgba(56,189,248,0.1);
+      border: 1px solid rgba(56,189,248,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .proc-tip-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+
+    .proc-tip-text {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* card footer nav */
+    .proc-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .proc-nav-counter {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+
+    .proc-nav-counter b {
+      color: var(--accent-2);
+    }
+
+    .proc-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-mid);
+      background: rgba(255,255,255,0.04);
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+
+    .proc-btn:hover {
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+      background: rgba(129,140,248,0.08);
+    }
+
+    .proc-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .proc-btn.primary {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      border-color: transparent;
+      color: #0a0e1a;
+      font-weight: 700;
+    }
+
+    .proc-btn.primary:hover {
+      opacity: 0.88;
+      color: #0a0e1a;
+    }
+
+    /* Completion CTA */
+    .proc-complete-card {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+      background: var(--bg-card);
+      border: 1px solid rgba(34,197,94,0.2);
+      border-radius: var(--radius-xl);
+      padding: clamp(40px, 6vw, 72px) clamp(24px, 4vw, 48px);
+      animation: proc-slide-in 0.4s ease;
+    }
+
+    .proc-complete-card.active { display: flex; }
+
+    .proc-complete-glow {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(34,197,94,0.18) 0%, transparent 70%);
+      border: 2px solid rgba(34,197,94,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      animation: pop-in 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .proc-complete-title {
+      font-size: clamp(1.2rem, 3vw, 1.6rem);
+      font-weight: 800;
+      color: var(--text-white);
+    }
+
+    .proc-complete-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-width: 420px;
+    }
+
+    .proc-restart-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-mid);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      margin-top: 8px;
+    }
+
+    .proc-restart-btn:hover {
+      border-color: var(--accent-2);
+      color: var(--accent-2);
+      background: rgba(129,140,248,0.08);
+    }
+
+    @media (max-width: 580px) {
+      .proc-progress { gap: 0; }
+      .proc-dot-label { display: none; }
+      .proc-card-top { flex-direction: column; gap: 12px; }
+      .proc-step-number { width: 42px; height: 42px; font-size: 1.1rem; }
+      .proc-nav { flex-wrap: wrap; }
+      .proc-nav-counter { width: 100%; text-align: center; order: -1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="page-header">
+    <div class="header-badge">Módulo Interactivo</div>
+    <h1>Preparación de Mamaderas</h1>
+    <p>Mirá el video y respondé las preguntas en tiempo real para reforzar lo aprendido.</p>
+  </header>
+
+  <!-- ==================== SCORE STRIP ==================== -->
+  <div class="score-strip" aria-live="polite" aria-label="Puntaje actual">
+    <span class="score-label">Puntaje</span>
+    <span class="score-value" id="scoreDisplay">0</span>
+    <span class="score-pts">pts</span>
+  </div>
+
+  <!-- ==================== MAIN LAYOUT ==================== -->
+  <main class="learning-wrapper" id="learningWrapper">
+
+    <!-- ===== VIDEO PANEL ===== -->
+    <section class="video-panel" aria-label="Panel de video">
+
+      <div class="video-container">
+        <video
+          id="mainVideo"
+          preload="metadata"
+          playsinline
+          controls
+          aria-label="Video: Preparación correcta de mamaderas"
+        >
+          <source src="/Teoria/mamaderas_web.mp4" type="video/mp4">
+          <source src="/Teoria/mamaderas.mp4"     type="video/mp4">
+          Tu navegador no soporta video HTML5.
+        </video>
+
+        <!-- Overlay cuando se pausa por pregunta -->
+        <div class="video-overlay" id="videoOverlay" aria-hidden="true">
+          <div class="video-overlay-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/>
+              <path d="M12 8V12L15 15" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de progreso con markers -->
+      <div class="video-progress-bar" role="progressbar" aria-label="Progreso del video">
+        <div class="video-progress-fill" id="videoProgressFill"></div>
+        <!-- Los markers se insertan dinámicamente -->
+      </div>
+
+      <!-- Info bar -->
+      <div class="video-info-bar">
+        <span class="video-time" id="videoTimestamp">0:00 / 0:00</span>
+        <div class="questions-counter">
+          Preguntas respondidas:
+          <span id="answeredCount">0</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ===== QUIZ PANEL ===== -->
+    <aside class="quiz-panel" role="complementary" aria-label="Panel de preguntas">
+
+      <div class="quiz-panel-header">
+        <h2>Preguntas del Video</h2>
+      </div>
+
+      <!-- === IDLE STATE === -->
+      <div class="quiz-idle" id="quizIdle">
+        <div class="quiz-idle-icon">
+          <svg viewBox="0 0 24 24" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" stroke-linecap="round"/>
+            <path d="M12 17h.01" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Reproducí el video</h3>
+        <p>Las preguntas aparecerán automáticamente<br>en momentos clave del video.</p>
+      </div>
+
+      <!-- === ACTIVE QUESTION STATE (oculto hasta que llegue una pregunta) === -->
+      <div class="quiz-active hidden" id="quizActive">
+
+        <div class="question-card" id="questionCard">
+          <!-- Contenido dinámico -->
+        </div>
+
+        <div class="feedback-banner" id="feedbackBanner" role="alert"></div>
+
+      </div>
+
+      <!-- === COMPLETE STATE === -->
+      <div class="quiz-complete hidden" id="quizComplete">
+        <div class="complete-circle">
+          <svg viewBox="0 0 24 24" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="complete-title">¡Módulo completado!</div>
+        <div class="complete-subtitle">Respondiste todas las preguntas<br>del video correctamente.</div>
+        <div class="complete-score-box">
+          <div class="complete-score-label">Puntaje final</div>
+          <div class="complete-score-number" id="completeScoreNumber">0</div>
+          <div class="complete-score-max" id="completeScoreMax">de 0 puntos posibles</div>
+        </div>
+      </div>
+
+      <!-- Timeline de puntos -->
+      <div class="quiz-timeline">
+        <div class="quiz-timeline-title">Progreso</div>
+        <div class="timeline-dots" id="timelineDots" aria-label="Estado de cada pregunta"></div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+  (function() {
+    'use strict';
+
+    /* ----------------------
+       DATOS DE PREGUNTAS
+    ---------------------- */
+    const QUIZ_STOPS = [
+      {
+        time: 25,
+        question: "Según el video, ¿cuál es el primer paso fundamental antes de manipular los utensilios del biberón?",
+        options: [
+          "Esterilizar el biberón y la tetina.",
+          "Lavarse bien las manos con agua caliente y jabón, y limpiar las superficies.",
+          "Poner a calentar el agua mineral.",
+          "Medir la cantidad de leche en polvo."
+        ],
+        correctAnswer: 1,
+        asked: false, answered: false, result: null, bonus: false
+      },
+      {
+        time: 50,
+        question: "¿A qué temperatura recomienda el video calentar el agua para eliminar gérmenes?",
+        options: [
+          "A temperatura ambiente, ya que la leche en polvo es estéril.",
+          "A 40Ã¢â¬â50 °C, para que esté tibia.",
+          "A 70 °C.",
+          "No es necesario calentarla si es agua mineral."
+        ],
+        correctAnswer: 2,
+        asked: false, answered: false, result: null, bonus: false
+      },
+      {
+        time: 75,
+        question: "El video indica 1 cacito por cada 30 ml de agua. Para 90 ml, ¿cuántos cacitos se necesitan?",
+        options: [
+          "1 cacito",
+          "2 cacitos",
+          "3 cacitos",
+          "Depende de la marca de leche."
+        ],
+        correctAnswer: 2,
+        asked: false, answered: false, result: null, bonus: false
+      },
+      {
+        time: 113,
+        question: "¿Cómo se verifica la temperatura del biberón antes de ofrecérselo al bebé?",
+        options: [
+          "Sumergiendo un dedo en la leche.",
+          "Midiendo con un termómetro de cocina.",
+          "Echando unas gotas en el dorso de la propia mano.",
+          "Si el biberón se siente tibio por fuera, es suficiente."
+        ],
+        correctAnswer: 2,
+        asked: false, answered: false, result: null, bonus: false
+      },
+      {
+        time: 180,
+        question: "El video menciona tres métodos para higienizar el biberón. ¿Cuál NO es uno de ellos?",
+        options: [
+          "Usar un jabón enzimático específico para biberones.",
+          "Meterlo en un esterilizador de biberones.",
+          "Usar un programa de agua caliente del lavavajillas.",
+          "Simplemente enjuagarlo con agua fría y dejarlo secar al aire."
+        ],
+        correctAnswer: 3,
+        asked: false, answered: false, result: null, bonus: false
+      },
+      {
+        time: 190,
+        question: "Al preparar la fórmula, ¿qué se añade primero al biberón?",
+        options: [
+          "La leche en polvo, para que el agua no salpique.",
+          "El agua, para medir el volumen exacto antes de añadir el polvo.",
+          "No importa el orden si se agita vigorosamente.",
+          "Una parte de polvo, luego agua, y se completa con más polvo."
+        ],
+        correctAnswer: 1,
+        asked: false, answered: false, result: null, bonus: true
+      },
+      {
+        time: 195,
+        question: "¿Cuál es el lugar recomendado para guardar el cacito medidor entre usos?",
+        options: [
+          "En un recipiente aparte, bien lavado.",
+          "Junto al biberón ya esterilizado.",
+          "Siempre dentro del envase de la leche en polvo.",
+          "No se especifica, cualquier lugar limpio es válido."
+        ],
+        correctAnswer: 2,
+        asked: false, answered: false, result: null, bonus: true
+      },
+      {
+        time: 200,
+        question: "Si queda leche en el biberón después de que el bebé comió, ¿qué recomienda el video?",
+        options: [
+          "Guardarla refrigerada para la siguiente toma, hasta 2 horas.",
+          "Desecharla para evitar riesgos de contaminación bacteriana.",
+          "Volver a calentarla si la siguiente toma es pronto.",
+          "Completarla con más fórmula fresca para la siguiente vez."
+        ],
+        correctAnswer: 1,
+        asked: false, answered: false, result: null, bonus: true
+      }
+    ];
+
+    const POINTS_NORMAL = 10;
+    const POINTS_BONUS  = 20;
+    const MAX_SCORE = QUIZ_STOPS.reduce((s, q) => s + (q.bonus ? POINTS_BONUS : POINTS_NORMAL), 0);
+
+    /* ----------------------
+       ESTADO
+    ---------------------- */
+    let score         = 0;
+    let answeredCount = 0;
+    let activeStop    = null;
+    let videoDuration = 0;
+
+    /* ----------------------
+       REFERENCIAS DOM
+    ---------------------- */
+    const video          = document.getElementById('mainVideo');
+    const progressFill   = document.getElementById('videoProgressFill');
+    const progressBar    = progressFill.parentElement;
+    const timestampEl    = document.getElementById('videoTimestamp');
+    const scoreEl        = document.getElementById('scoreDisplay');
+    const answeredEl     = document.getElementById('answeredCount');
+    const overlay        = document.getElementById('videoOverlay');
+
+    const quizIdle       = document.getElementById('quizIdle');
+    const quizActive     = document.getElementById('quizActive');
+    const quizComplete   = document.getElementById('quizComplete');
+    const questionCard   = document.getElementById('questionCard');
+    const feedbackBanner = document.getElementById('feedbackBanner');
+    const timelineDots   = document.getElementById('timelineDots');
+
+    const completeScoreNumber = document.getElementById('completeScoreNumber');
+    const completeScoreMax    = document.getElementById('completeScoreMax');
+
+    /* ----------------------
+       INIT TIMELINE DOTS
+    ---------------------- */
+    function initTimeline() {
+      QUIZ_STOPS.forEach((stop, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'timeline-dot';
+        dot.id = `dot-${i}`;
+        dot.title = stop.bonus ? `P${i+1} (Bonus)` : `Pregunta ${i+1}`;
+        timelineDots.appendChild(dot);
+      });
+    }
+
+    /* ----------------------
+       INIT PROGRESS MARKERS
+    ---------------------- */
+    function initMarkers() {
+      // Solo cuando tengamos la duración
+      if (!videoDuration) return;
+      // Limpiar markers previos
+      progressBar.querySelectorAll('.progress-marker').forEach(m => m.remove());
+      QUIZ_STOPS.forEach((stop, i) => {
+        const marker = document.createElement('div');
+        marker.className = 'progress-marker';
+        marker.id = `marker-${i}`;
+        marker.title = stop.bonus ? `Pregunta Bonus ${i+1}` : `Pregunta ${i+1}`;
+        marker.style.left = `${(stop.time / videoDuration) * 100}%`;
+        progressBar.appendChild(marker);
+      });
+    }
+
+    /* ----------------------
+       FORMATO TIEMPO
+    ---------------------- */
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    /* ----------------------
+       ACTUALIZAR SCORE
+    ---------------------- */
+    function updateScore(pts) {
+      score += pts;
+      scoreEl.textContent = score;
+      scoreEl.classList.add('bump');
+      setTimeout(() => scoreEl.classList.remove('bump'), 400);
+    }
+
+    /* ----------------------
+       MOSTRAR PREGUNTA
+    ---------------------- */
+    function showQuestion(stop) {
+      activeStop = stop;
+
+      // Transición de estado
+      quizIdle.classList.add('hidden');
+      quizComplete.classList.add('hidden');
+      quizActive.classList.remove('hidden');
+
+      // Marcar dot como activo
+      const stopIdx = QUIZ_STOPS.indexOf(stop);
+      const dot = document.getElementById(`dot-${stopIdx}`);
+      if (dot) dot.classList.add('active');
+
+      // Limpiar card
+      questionCard.innerHTML = '';
+      hideFeedback();
+
+      // Badge tipo
+      const badge = document.createElement('div');
+      badge.className = `question-type-badge ${stop.bonus ? 'bonus' : 'normal'}`;
+      badge.innerHTML = `<span class="badge-dot"></span>${stop.bonus ? 'Ã¢ÅÂ¦ Pregunta Bonus' : 'Pregunta del Video'}`;
+      questionCard.appendChild(badge);
+
+      // Texto pregunta
+      const qText = document.createElement('p');
+      qText.className = 'question-text';
+      qText.textContent = stop.question;
+      questionCard.appendChild(qText);
+
+      // Opciones
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = 'answer-options';
+      const letters = ['A', 'B', 'C', 'D', 'E'];
+
+      stop.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.setAttribute('aria-label', `Opción ${letters[idx]}: ${opt}`);
+        btn.innerHTML = `
+          <span class="option-letter">${letters[idx]}</span>
+          <span class="option-text">${opt}</span>
+        `;
+        btn.addEventListener('click', () => handleAnswer(idx, stop, btn, optionsDiv));
+        optionsDiv.appendChild(btn);
+      });
+
+      questionCard.appendChild(optionsDiv);
+      questionCard.scrollTop = 0;
+
+      // Overlay en video
+      overlay.classList.add('active');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+
+    /* ----------------------
+       MANEJAR RESPUESTA
+    ---------------------- */
+    function handleAnswer(selectedIdx, stop, clickedBtn, container) {
+      // Deshabilitar todos los botones
+      container.querySelectorAll('.answer-btn').forEach(b => b.disabled = true);
+
+      const isCorrect = selectedIdx === stop.correctAnswer;
+      const pts = stop.bonus ? POINTS_BONUS : POINTS_NORMAL;
+      const stopIdx = QUIZ_STOPS.indexOf(stop);
+      const dot = document.getElementById(`dot-${stopIdx}`);
+      const marker = document.getElementById(`marker-${stopIdx}`);
+
+      if (isCorrect) {
+        clickedBtn.classList.add('correct');
+        stop.answered = true;
+        stop.result = 'correct';
+        answeredCount++;
+        answeredEl.textContent = answeredCount;
+        updateScore(pts);
+
+        // Dot y marker
+        if (dot)    { dot.classList.remove('active'); dot.classList.add(stop.bonus ? 'bonus' : 'correct'); }
+        if (marker) marker.classList.add('answered');
+
+        showFeedback(`¡Correcto! +${pts} puntos`, stop.bonus ? 'bonus' : 'correct');
+
+        // Reanudar después de 2s
+        setTimeout(() => {
+          hideFeedback();
+          closeQuestion();
+          if (video.paused) video.play();
+
+          // ¿Todos respondidos?
+          const allDone = QUIZ_STOPS.every(s => s.answered || !s.asked);
+          if (answeredCount === QUIZ_STOPS.length) showComplete();
+        }, 2000);
+
+      } else {
+        clickedBtn.classList.add('incorrect');
+        stop.result = 'incorrect';
+
+        // Mostrar cuál era la correcta
+        const btns = container.querySelectorAll('.answer-btn');
+        btns[stop.correctAnswer].classList.add('show-correct');
+
+        // Dot
+        if (dot) { dot.classList.remove('active'); dot.classList.add('incorrect'); }
+
+        showFeedback('Incorrecto. Revisar el video e intentar de nuevo.', 'incorrect');
+
+        // Rebobinar y reintentar
+        setTimeout(() => {
+          hideFeedback();
+          closeQuestion();
+          // Rebobinar al momento de la pregunta
+          stop.asked = false;
+          stop.result = null;
+          const rewind = Math.max(0, stop.time - (stop.bonus ? 5 : 10));
+          video.currentTime = rewind;
+          // Resetear dot
+          if (dot) { dot.classList.remove('incorrect', 'active'); }
+          if (video.paused) video.play();
+        }, 2600);
+      }
+    }
+
+    /* ----------------------
+       CERRAR PREGUNTA
+    ---------------------- */
+    function closeQuestion() {
+      activeStop = null;
+      quizActive.classList.add('hidden');
+      overlay.classList.remove('active');
+      overlay.setAttribute('aria-hidden', 'true');
+
+      // Si quedan preguntas, volver a idle
+      if (answeredCount < QUIZ_STOPS.length) {
+        quizIdle.classList.remove('hidden');
+      }
+    }
+
+    /* ----------------------
+       FEEDBACK
+    ---------------------- */
+    function showFeedback(msg, type) {
+      const icons = { correct: 'Ã¢Åâ', incorrect: 'Ã¢Å—', bonus: 'Ã¢Ëâ¦' };
+      feedbackBanner.className = `feedback-banner visible ${type}`;
+      feedbackBanner.innerHTML = `<span class="feedback-icon">${icons[type] || 'Ã¢â¬Â¢'}</span>${msg}`;
+    }
+
+    function hideFeedback() {
+      feedbackBanner.classList.remove('visible');
+    }
+
+    /* ----------------------
+       ESTADO COMPLETO
+    ---------------------- */
+    function showComplete() {
+      quizIdle.classList.add('hidden');
+      quizActive.classList.add('hidden');
+      quizComplete.classList.remove('hidden');
+      completeScoreNumber.textContent = score;
+      completeScoreMax.textContent = `de ${MAX_SCORE} puntos posibles`;
+    }
+
+    /* ----------------------
+       EVENTOS DE VIDEO
+    ---------------------- */
+    video.addEventListener('loadedmetadata', () => {
+      videoDuration = video.duration;
+      initMarkers();
+    });
+
+    video.addEventListener('timeupdate', () => {
+      const ct = video.currentTime;
+      const dur = video.duration || 1;
+
+      // Actualizar barra de progreso
+      progressFill.style.width = `${(ct / dur) * 100}%`;
+
+      // Actualizar timestamp
+      timestampEl.textContent = `${fmtTime(ct)} / ${fmtTime(dur)}`;
+
+      // Revisar si hay alguna pregunta próxima
+      if (activeStop) return; // ya hay una activa
+
+      const pending = QUIZ_STOPS
+        .filter(s => !s.asked)
+        .sort((a, b) => a.time - b.time);
+
+      if (pending.length > 0 && ct >= pending[0].time) {
+        const stop = pending[0];
+        stop.asked = true;
+        video.pause();
+        showQuestion(stop);
+      }
+    });
+
+    /* ----------------------
+       INICIALIZAR
+    ---------------------- */
+    initTimeline();
+
+  })();
+  </script>
+
+  <!-- ==================== PROCEDIMIENTOS ==================== -->
+  <section class="proc-section" id="procSection" aria-label="Procedimientos paso a paso">
+
+    <div class="proc-section-label">Procedimientos</div>
+    <h2 class="proc-heading">Preparando la Toma Paso a Paso</h2>
+    <p class="proc-subheading">
+      Con una mamadera ya limpia, seca y ensamblada, seguí este protocolo para preparar
+      la fórmula de forma segura. Recordá lavarte las manos una vez más antes de empezar.
+    </p>
+
+    <!-- Dots de progreso -->
+    <div class="proc-progress" id="procProgress" role="list" aria-label="Progreso de pasos"></div>
+
+    <!-- Carrusel de cartas -->
+    <div class="proc-card-wrapper" id="procCardWrapper">
+
+      <!-- PASO 0 — intro already done, steps start at 1 -->
+      <!-- PASO 1 -->
+      <div class="proc-card active" data-step="0">
+        <div class="proc-card-top">
+          <div class="proc-step-number">1</div>
+          <div class="proc-card-meta">
+            <div class="proc-card-step-tag">Paso 1 de 7</div>
+            <div class="proc-card-title">Hervir el Agua Potable</div>
+          </div>
+        </div>
+        <p class="proc-card-body">
+          Usá <strong>agua potable fresca</strong>. Herví durante al menos <strong>1 minuto</strong>
+          para asegurar que esté libre de gérmenes. No uses agua que ya haya sido hervida con anterioridad.
+        </p>
+        <div class="proc-tip">
+          <div class="proc-tip-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+          <div>
+            <div class="proc-tip-title">Recordatorio</div>
+            <div class="proc-tip-text">El agua de la canilla debe hervirse incluso si es de buena calidad. En el caso de bebés pequeños, no se recomienda el agua mineral sin consultar al pediatra.</div>
+          </div>
+        </div>
+        <div class="proc-nav">
+          <button class="proc-btn" id="prevBtn0" disabled onclick="procNav(0,-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Anterior
+          </button>
+          <span class="proc-nav-counter">Paso <b>1</b> de <b>7</b></span>
+          <button class="proc-btn primary" onclick="procNav(0,1)">
+            Siguiente
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 2 -->
+      <div class="proc-card" data-step="1">
+        <div class="proc-card-top">
+          <div class="proc-step-number">2</div>
+          <div class="proc-card-meta">
+            <div class="proc-card-step-tag">Paso 2 de 7</div>
+            <div class="proc-card-title">Enfriar el Agua a ~70 °C</div>
+          </div>
+        </div>
+        <p class="proc-card-body">
+          Dejá que el agua hervida se enfríe, pero <strong>no por completo</strong>. Debe estar a
+          unos <strong>70 °C</strong> al momento de mezclar. Esta temperatura es crucial para
+          eliminar posibles bacterias del polvo de la fórmula sin dañar los nutrientes.
+        </p>
+        <div class="proc-warning">
+          <div class="proc-warning-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="proc-warning-content">
+            <div class="proc-warning-title">¡Atención!</div>
+            <div class="proc-warning-text">No uses agua que lleve más de <strong>30 minutos</strong> enfriándose. Si la temperatura baja demasiado, ya no elimina las bacterias del polvo.</div>
+          </div>
+        </div>
+        <div class="proc-nav">
+          <button class="proc-btn" onclick="procNav(1,-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Anterior
+          </button>
+          <span class="proc-nav-counter">Paso <b>2</b> de <b>7</b></span>
+          <button class="proc-btn primary" onclick="procNav(1,1)">
+            Siguiente
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 3 -->
+      <div class="proc-card" data-step="2">
+        <div class="proc-card-top">
+          <div class="proc-step-number">3</div>
+          <div class="proc-card-meta">
+            <div class="proc-card-step-tag">Paso 3 de 7</div>
+            <div class="proc-card-title">Verter el Agua PRIMERO en la Mamadera</div>
+          </div>
+        </div>
+        <p class="proc-card-body">
+          Medí la cantidad exacta de agua caliente (~70 °C) y vertela en la mamadera.
+          <strong>Poner el agua primero es la única forma de asegurar que la proporción
+          final sea correcta.</strong>
+        </p>
+        <div class="proc-tip">
+          <div class="proc-tip-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg></div>
+          <div>
+            <div class="proc-tip-title">Técnica correcta</div>
+            <div class="proc-tip-text">Colocá el biberón sobre una superficie plana y leélo a la altura de los ojos para asegurar la medida exacta del agua.</div>
+          </div>
+        </div>
+        <div class="proc-nav">
+          <button class="proc-btn" onclick="procNav(2,-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Anterior
+          </button>
+          <span class="proc-nav-counter">Paso <b>3</b> de <b>7</b></span>
+          <button class="proc-btn primary" onclick="procNav(2,1)">
+            Siguiente
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 4 -->
+      <div class="proc-card" data-step="3">
+        <div class="proc-card-top">
+          <div class="proc-step-number">4</div>
+          <div class="proc-card-meta">
+            <div class="proc-card-step-tag">Paso 4 de 7</div>
+            <div class="proc-card-title">Añadir la Cantidad EXACTA de Polvo</div>
+          </div>
+        </div>
+        <p class="proc-card-body">
+          Usá la <strong>cuchara medidora que viene en la lata</strong>. Añadí las medidas indicadas
+          por tu pediatra. Las medidas deben ser siempre <strong>al ras, sin presionar el polvo</strong>.
+          La regla general es <strong>1 medida por cada 30 ml de agua</strong>.
+        </p>
+        <div class="proc-warning">
+          <div class="proc-warning-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="proc-warning-content">
+            <div class="proc-warning-title">¡Error a Evitar!</div>
+            <div class="proc-warning-text">No alterés las proporciones. Añadir más o menos polvo del indicado es peligroso y puede causar <strong>deshidratación, problemas renales o nutrición deficiente</strong>.</div>
+          </div>
+        </div>
+        <div class="proc-nav">
+          <button class="proc-btn" onclick="procNav(3,-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Anterior
+          </button>
+          <span class="proc-nav-counter">Paso <b>4</b> de <b>7</b></span>
+          <button class="proc-btn primary" onclick="procNav(3,1)">
+            Siguiente
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 5 -->
+      <div class="proc-card" data-step="4">
+        <div class="proc-card-top">
+          <div class="proc-step-number">5</div>
+          <div class="proc-card-meta">
+            <div class="proc-card-step-tag">Paso 5 de 7</div>
+            <div class="proc-card-title">Mezclar con Suavidad</div>
+          </div>
+        </div>
+        <p class="proc-card-body">
+          Cerrá bien la mamadera y <strong>hacela rotar entre tus manos</strong> hasta que el polvo
+          se disuelva completamente. Evitá agitar con fuerza para no crear exceso de burbujas
+          que puedan provocar gases en tu bebé.
+        </p>
+        <div class="proc-tip">
+          <div class="proc-tip-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg></div>
+          <div>
+            <div class="proc-tip-title">Movimiento recomendado</div>
+            <div class="proc-tip-text">Girá la mamadera suavemente con ambas manos haciendo movimientos circulares o de arriba hacia abajo, nunca agitando como si fuera una coctelera.</div>
+          </div>
+        </div>
+        <div class="proc-nav">
+          <button class="proc-btn" onclick="procNav(4,-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Anterior
+          </button>
+          <span class="proc-nav-counter">Paso <b>5</b> de <b>7</b></span>
+          <button class="proc-btn primary" onclick="procNav(4,1)">
+            Siguiente
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 6 -->
+      <div class="proc-card" data-step="5">
+        <div class="proc-card-top">
+          <div class="proc-step-number">6</div>
+          <div class="proc-card-meta">
+            <div class="proc-card-step-tag">Paso 6 de 7</div>
+            <div class="proc-card-title">Enfriar y Comprobar la Temperatura</div>
+          </div>
+        </div>
+        <p class="proc-card-body">
+          Enfriá la mamadera bajo un <strong>chorro de agua fría</strong> hasta que alcance
+          la temperatura corporal (aprox. <strong>37 °C</strong>). Vertéé unas gotas en el
+          <strong>dorso de tu muñeca</strong>: debe sentirse tibia, nunca caliente.
+        </p>
+        <div class="proc-tip">
+          <div class="proc-tip-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg></div>
+          <div>
+            <div class="proc-tip-title">Prueba de temperatura</div>
+            <div class="proc-tip-text">Si sentís calor en la muñeca, seguí enfriando. La leche demasiado caliente puede quemar la boca de tu bebé y destruir nutrientes.</div>
+          </div>
+        </div>
+        <div class="proc-nav">
+          <button class="proc-btn" onclick="procNav(5,-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Anterior
+          </button>
+          <span class="proc-nav-counter">Paso <b>6</b> de <b>7</b></span>
+          <button class="proc-btn primary" onclick="procNav(5,1)">
+            Siguiente
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- PASO 7 -->
+      <div class="proc-card" data-step="6">
+        <div class="proc-card-top">
+          <div class="proc-step-number">7</div>
+          <div class="proc-card-meta">
+            <div class="proc-card-step-tag">Paso 7 de 7</div>
+            <div class="proc-card-title">Alimentar y Descartar el Sobrante</div>
+          </div>
+        </div>
+        <p class="proc-card-body">
+          Ofrecé la mamadera a tu bebé <strong>de inmediato</strong>. La leche es un caldo de
+          cultivo ideal para bacterias una vez que entra en contacto con la saliva del bebé.
+        </p>
+        <div class="proc-warning">
+          <div class="proc-warning-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="proc-warning-content">
+            <div class="proc-warning-title">¡Error a Evitar!</div>
+            <div class="proc-warning-text">Cualquier resto de leche que quede en la mamadera <strong>una hora después de empezar la toma</strong> debe ser desechado sin excepción. <strong>¡Nunca se reutiliza!</strong></div>
+          </div>
+        </div>
+        <div class="proc-nav">
+          <button class="proc-btn" onclick="procNav(6,-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            Anterior
+          </button>
+          <span class="proc-nav-counter">Paso <b>7</b> de <b>7</b></span>
+          <button class="proc-btn primary" onclick="procNav(6,1)">
+            Completar <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- COMPLETO -->
+      <div class="proc-complete-card" id="procComplete">
+        <div class="proc-complete-glow"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></div>
+        <div class="proc-complete-title">¡Procedimiento completado!</div>
+        <p class="proc-complete-sub">
+          Ahora conocés el protocolo completo para preparar una mamadera de forma
+          segura e higiénica. ¡Tu bebé va a estar en las mejores manos!
+        </p>
+        <button class="proc-restart-btn" onclick="procRestart()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.71"/></svg>
+          Repasar desde el inicio
+        </button>
+      </div>
+
+    </div><!-- /proc-card-wrapper -->
+  </section>
+
+  <script>
+    /* ==================== PROCEDIMIENTOS JS ==================== */
+    (function() {
+      const TOTAL_STEPS = 7;
+      let currentStep = 0;
+      let goingBack   = false;
+
+      const cards       = document.querySelectorAll('.proc-card');
+      const completeEl  = document.getElementById('procComplete');
+      const progressEl  = document.getElementById('procProgress');
+
+      /* --- Build progress dots --- */
+      const stepLabels = ['Hervir','Enfriar','Verter','Polvo','Mezclar','Temp.','Servir'];
+      stepLabels.forEach((label, i) => {
+        const dot = document.createElement('div');
+        dot.className = 'proc-step-dot' + (i === 0 ? ' active' : '');
+        dot.setAttribute('role', 'listitem');
+        dot.id = `procDot${i}`;
+        dot.innerHTML = `
+          <div class="proc-dot-circle">${i + 1}</div>
+          <div class="proc-dot-label">${label}</div>
+        `;
+        // dots need a spacer between them
+        if (i < TOTAL_STEPS - 1) {
+          dot.style.flex = '1';
+        }
+        progressEl.appendChild(dot);
+      });
+
+      /* --- Navigate between steps --- */
+      window.procNav = function(fromStep, direction) {
+        const nextStep = fromStep + direction;
+        goingBack = direction < 0;
+
+        // Hide current card
+        cards[fromStep].classList.remove('active');
+        completeEl.classList.remove('active');
+
+        if (nextStep >= TOTAL_STEPS) {
+          // Show complete screen
+          completeEl.classList.add('active');
+          // Mark all dots as done
+          for (let i = 0; i < TOTAL_STEPS; i++) {
+            const d = document.getElementById(`procDot${i}`);
+            d.classList.remove('active');
+            d.classList.add('done');
+            d.querySelector('.proc-dot-circle').innerHTML = '<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><polyline points=\"20 6 9 17 4 12\"/></svg>';
+          }
+          currentStep = TOTAL_STEPS;
+          // Smooth scroll to top of section
+          document.getElementById('procSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          return;
+        }
+
+        if (nextStep < 0) return; // safety
+
+        // Apply animation direction class
+        cards[nextStep].classList.remove('going-back');
+        if (goingBack) cards[nextStep].classList.add('going-back');
+
+        // Show next card
+        cards[nextStep].classList.add('active');
+        currentStep = nextStep;
+
+        // Update dots
+        for (let i = 0; i < TOTAL_STEPS; i++) {
+          const d = document.getElementById(`procDot${i}`);
+          d.classList.remove('active', 'done');
+          if (i < currentStep) {
+            d.classList.add('done');
+            d.querySelector('.proc-dot-circle').innerHTML = '<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><polyline points=\"20 6 9 17 4 12\"/></svg>';
+          } else if (i === currentStep) {
+            d.classList.add('active');
+            d.querySelector('.proc-dot-circle').innerHTML = i + 1;
+          } else {
+            d.querySelector('.proc-dot-circle').innerHTML = i + 1;
+          }
+        }
+
+        // Scroll section into view on mobile
+        if (window.innerWidth < 860) {
+          document.getElementById('procSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      /* --- Restart --- */
+      window.procRestart = function() {
+        completeEl.classList.remove('active');
+        cards[0].classList.add('active');
+        currentStep = 0;
+        goingBack = true;
+        for (let i = 0; i < TOTAL_STEPS; i++) {
+          const d = document.getElementById(`procDot${i}`);
+          d.classList.remove('active', 'done');
+          d.querySelector('.proc-dot-circle').innerHTML = i + 1;
+          if (i === 0) d.classList.add('active');
+        }
+
+        document.getElementById('procSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    })();
+  </script>
+
+  <!-- ==================== CALCULADORA INLINE ==================== -->
+  <section class="cta-section" aria-label="Calculadora de mamaderas">
+
+    <div class="cta-bg" aria-hidden="true">
+      <div class="cta-blob cta-blob-1"></div>
+      <div class="cta-blob cta-blob-2"></div>
+    </div>
+
+    <div class="cta-inner">
+
+      <!-- Izquierda: descripción -->
+      <div class="cta-content">
+        <div class="cta-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Herramienta clínica
+        </div>
+        <h2 class="cta-heading">Calculadora de<br><span class="cta-heading-accent">Preparación de Mamaderas</span></h2>
+        <p class="cta-desc">
+          Calculadora completa integrada. Modo básico para obtener resultados rápidos, 
+          o modo avanzado con datos del paciente, alimentación complementaria, 
+          planificador de tomas y exportación a PDF.
+        </p>
+        <ul class="cta-feature-list">
+          <li><span class="feat-icon">⚖️</span> Calorías, tipo y concentración de fórmula</li>
+          <li><span class="feat-icon">🧒</span> Datos del bebé y factor hídrico</li>
+          <li><span class="feat-icon">🥗</span> Alimentación complementaria (≥ 6 meses)</li>
+          <li><span class="feat-icon">📅</span> Planificador diario con tabla de tomas</li>
+          <li><span class="feat-icon">📄</span> Exportar informe completo en PDF</li>
+        </ul>
+      </div>
+
+      <!-- Derecha: calculadora completa con tabs -->
+      <div class="calc-card" id="miniCalc">
+        <div class="calc-topbar">
+          <span class="mc-dot" style="background:#ff5f56"></span>
+          <span class="mc-dot" style="background:#ffbd2e"></span>
+          <span class="mc-dot" style="background:#27c93f"></span>
+          <span class="calc-topbar-title">🍼 &nbsp;calculadora · mamaderas</span>
+        </div>
+
+        <!-- Tabs -->
+        <div class="calc-tabs">
+          <button class="calc-tab mc-tab-active" id="tab_basico" type="button">⚡ Básico</button>
+          <button class="calc-tab" id="tab_avanzado" type="button">🔬 Avanzado</button>
+        </div>
+
+        <!-- ═══ PANEL BÁSICO ═══ -->
+        <div class="calc-panel" id="panel_basico">
+          <div class="calc-body">
+
+            <div class="calc-field-group">
+              <label class="calc-label" for="mc_calorias">Calorías totales <span class="calc-unit-badge">kcal/día</span></label>
+              <input class="calc-input" type="number" id="mc_calorias" placeholder="ej: 550" min="50" max="3000" inputmode="numeric">
+            </div>
+
+            <div class="calc-field-group">
+              <label class="calc-label">Tipo de fórmula</label>
+              <div class="calc-radio-group" id="mc_tipo_group">
+                <label class="calc-radio-btn mc-active">
+                  <input type="radio" name="mc_tipo" value="inicio" checked>
+                  <span>Inicio</span>
+                </label>
+                <label class="calc-radio-btn">
+                  <input type="radio" name="mc_tipo" value="continuacion">
+                  <span>Continuación</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="calc-field-group">
+              <label class="calc-label" for="mc_conc">Concentración</label>
+              <div class="calc-select-wrapper">
+                <select class="calc-select" id="mc_conc"></select>
+                <svg class="calc-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              </div>
+            </div>
+
+            <div class="calc-field-group">
+              <label class="calc-label">Tomas por día</label>
+              <div class="calc-stepper">
+                <button class="stepper-btn" id="mc_menos" type="button">−</button>
+                <span class="stepper-val" id="mc_tomas_val">6</span>
+                <button class="stepper-btn" id="mc_mas" type="button">+</button>
+              </div>
+            </div>
+
+            <button class="calc-submit-btn" id="mc_calcBtn" type="button">
+              Calcular
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <div class="calc-error" id="mc_error" style="display:none"></div>
+
+            <div class="calc-results" id="mc_results" style="display:none">
+              <div class="calc-result-label">Resultado por toma</div>
+              <div class="calc-result-grid">
+                <div class="calc-result-card calc-result-water">
+                  <div class="crcard-icon">💧</div>
+                  <div class="crcard-val" id="mc_agua">—</div>
+                  <div class="crcard-unit">ml de agua</div>
+                </div>
+                <div class="calc-result-plus">+</div>
+                <div class="calc-result-card calc-result-scoop">
+                  <div class="crcard-icon">🥄</div>
+                  <div class="crcard-val" id="mc_cacitos">—</div>
+                  <div class="crcard-unit">cacitos</div>
+                </div>
+              </div>
+              <div class="calc-result-detail" id="mc_detail"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ═══ PANEL AVANZADO ═══ -->
+        <div class="calc-panel" id="panel_avanzado" style="display:none">
+          <div class="calc-body">
+
+            <!-- Datos del bebé -->
+            <div class="adv-section-title">👶 Datos del paciente</div>
+            <div class="adv-row-2">
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_nombre">Nombre <span style="opacity:.5;font-size:.8em">(opcional)</span></label>
+                <input class="calc-input" type="text" id="adv_nombre" placeholder="Ej: Lucía">
+              </div>
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_meses">Edad <span class="calc-unit-badge">meses</span></label>
+                <input class="calc-input" type="number" id="adv_meses" placeholder="Ej: 4" min="0" max="36" inputmode="numeric">
+              </div>
+            </div>
+            <div class="adv-row-2">
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_peso">Peso <span class="calc-unit-badge">kg</span></label>
+                <input class="calc-input" type="text" id="adv_peso" placeholder="Ej: 5.2" inputmode="decimal">
+              </div>
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_kcal">Calorías totales <span class="calc-unit-badge">kcal/día</span></label>
+                <input class="calc-input" type="number" id="adv_kcal" placeholder="Ej: 550" min="50" inputmode="numeric">
+              </div>
+            </div>
+            <a href="https://www.nal.usda.gov/human-nutrition-and-food-safety/dri-calculator" target="_blank" rel="noopener" class="adv-usda-link">
+              🔗 Calcular calorías con la herramienta USDA DRI
+            </a>
+
+            <!-- Configuración de fórmula -->
+            <div class="adv-section-title" style="margin-top:12px">🍼 Configuración de fórmula</div>
+            <div class="adv-row-2">
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_factor">Factor hídrico <span class="calc-unit-badge">ml/kcal</span></label>
+                <div class="calc-select-wrapper">
+                  <select class="calc-select" id="adv_factor">
+                    <option value="1">1.0</option>
+                    <option value="1.1">1.1</option>
+                    <option value="1.2">1.2</option>
+                    <option value="1.3">1.3</option>
+                    <option value="1.4">1.4</option>
+                    <option value="1.5" selected>1.5</option>
+                  </select>
+                  <svg class="calc-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </div>
+              </div>
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_tipo">Tipo de fórmula</label>
+                <div class="calc-select-wrapper">
+                  <select class="calc-select" id="adv_tipo">
+                    <option value="inicio">Inicio</option>
+                    <option value="continuacion">Continuación</option>
+                  </select>
+                  <svg class="calc-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="adv-row-2">
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_conc">Concentración</label>
+                <div class="calc-select-wrapper">
+                  <select class="calc-select" id="adv_conc"></select>
+                  <svg class="calc-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </div>
+                <span class="adv-kcal-hint" id="adv_kcal_hint"></span>
+              </div>
+              <div class="calc-field-group">
+                <label class="calc-label" for="adv_tomas">Tomas / día</label>
+                <div class="calc-stepper">
+                  <button class="stepper-btn" id="adv_menos" type="button">−</button>
+                  <span class="stepper-val" id="adv_tomas_val">6</span>
+                  <button class="stepper-btn" id="adv_mas" type="button">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alimentación Complementaria (condicional ≥6m) -->
+            <div id="adv_ac_section" style="display:none">
+              <div class="adv-section-title" style="margin-top:12px">🥗 Alimentación Complementaria (AC)</div>
+              <div class="adv-ac-info" id="adv_ac_info"></div>
+              <div class="adv-row-2">
+                <div class="calc-field-group">
+                  <label class="calc-label" for="adv_rango_ac">Rango de edad</label>
+                  <div class="calc-select-wrapper">
+                    <select class="calc-select" id="adv_rango_ac">
+                      <option value="6-8">6 – 8 meses</option>
+                      <option value="9-11">9 – 11 meses</option>
+                      <option value="12-23">12 – 23 meses</option>
+                    </select>
+                    <svg class="calc-chevron" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                  </div>
+                </div>
+                <div class="calc-field-group">
+                  <label class="calc-label" for="adv_pct_ac">% AC del VCT</label>
+                  <input class="calc-input" type="number" id="adv_pct_ac" min="0" max="100" value="0">
+                </div>
+              </div>
+              <button class="adv-ac-btn" id="adv_btn_ac" type="button">Calcular distribución AC</button>
+              <div class="adv-ac-result" id="adv_ac_result" style="display:none">
+                <span>Kcal AC: <strong id="adv_ac_kcal">—</strong></span>
+                <span>Kcal fórmula: <strong id="adv_form_kcal">—</strong></span>
+              </div>
+            </div>
+
+            <!-- Calcular -->
+            <div class="calc-error" id="adv_error" style="display:none"></div>
+            <button class="calc-submit-btn" id="adv_calcBtn" type="button" style="margin-top:8px">
+              Calcular plan completo
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+
+            <!-- Resultados avanzados -->
+            <div id="adv_results" style="display:none">
+
+              <!-- Cards de resultados -->
+              <div class="adv-section-title" style="margin-top:4px">📊 Resultados</div>
+              <div class="adv-cards-grid">
+                <div class="adv-card adv-card-blue">
+                  <div class="adv-card-label">Req. Hídricos</div>
+                  <div class="adv-card-val" id="adv_req_hidrico">—</div>
+                  <div class="adv-card-unit">ml/día</div>
+                </div>
+                <div class="adv-card adv-card-green">
+                  <div class="adv-card-label">Vol. Fórmula</div>
+                  <div class="adv-card-val" id="adv_vol_formula">—</div>
+                  <div class="adv-card-unit">ml/día</div>
+                </div>
+                <div class="adv-card adv-card-water">
+                  <div class="adv-card-label">Agua / Toma</div>
+                  <div class="adv-card-val" id="adv_agua_toma">—</div>
+                  <div class="adv-card-unit">ml</div>
+                </div>
+                <div class="adv-card adv-card-scoop">
+                  <div class="adv-card-label">Cacitos / Toma</div>
+                  <div class="adv-card-val" id="adv_cac_toma">—</div>
+                  <div class="adv-card-unit">medidas</div>
+                </div>
+              </div>
+
+              <!-- Planificador diario -->
+              <div class="adv-section-title" style="margin-top:14px">📅 Planificador diario</div>
+              <div class="adv-table-wrap">
+                <table class="adv-table">
+                  <thead><tr><th>Hora est.</th><th>Preparación</th><th>kcal/toma</th></tr></thead>
+                  <tbody id="adv_schedule"></tbody>
+                </table>
+              </div>
+
+              <!-- AC recomendaciones -->
+              <div id="adv_ac_recs" style="display:none">
+                <div class="adv-section-title" style="margin-top:14px">🥗 Recomendaciones AC</div>
+                <div class="adv-ac-recs-box" id="adv_ac_recs_content"></div>
+              </div>
+
+              <!-- Notas profesionales -->
+              <div class="adv-section-title" style="margin-top:14px">📝 Recomendaciones adicionales</div>
+              <textarea class="adv-textarea" id="adv_notas" rows="3" placeholder="Escribí aquí recomendaciones específicas para el paciente..."></textarea>
+
+              <!-- PDF -->
+              <button class="adv-pdf-btn" id="adv_pdfBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                Exportar informe PDF
+              </button>
+
+            </div><!-- /adv_results -->
+          </div>
+        </div><!-- /panel_avanzado -->
+
+      </div><!-- /calc-card -->
+    </div><!-- /cta-inner -->
+  </section>
+
+  <!-- jsPDF + html2canvas para exportar PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    /* Ã¢ââ¬Ã¢ââ¬ CTA / Calculadora Inline Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬ */
+    .cta-section {
+      position: relative; z-index: 10; overflow: hidden;
+      padding: clamp(52px, 7vw, 96px) clamp(16px, 5vw, 48px);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .cta-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .cta-blob {
+      position: absolute; border-radius: 50%; filter: blur(80px);
+      opacity: 0.16; animation: blob-drift 14s ease-in-out infinite alternate;
+    }
+    .cta-blob-1 { width:480px;height:380px; background:radial-gradient(circle,var(--accent-2),transparent 70%); top:-100px;left:-80px; }
+    .cta-blob-2 { width:360px;height:320px; background:radial-gradient(circle,var(--accent),transparent 70%); bottom:-80px;right:5%; animation-delay:-7s; }
+    @keyframes blob-drift { from{transform:translate(0,0) scale(1)} to{transform:translate(30px,20px) scale(1.08)} }
+
+    .cta-inner {
+      position:relative; z-index:1; display:grid;
+      grid-template-columns: 1fr 400px;
+      gap: clamp(40px,5vw,80px); align-items:start; max-width:1120px; margin:0 auto;
+    }
+
+    .cta-label {
+      display:inline-flex; align-items:center; gap:7px;
+      background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.25);
+      border-radius:100px; padding:5px 14px; font-size:0.7rem; font-weight:700;
+      letter-spacing:0.09em; text-transform:uppercase; color:var(--accent); margin-bottom:18px;
+    }
+    .cta-heading { font-size:clamp(1.6rem,4vw,2.6rem); font-weight:900; line-height:1.18; letter-spacing:-0.035em; color:var(--text-white); margin-bottom:16px; }
+    .cta-heading-accent { background:linear-gradient(130deg,var(--accent) 0%,var(--accent-2) 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .cta-desc { font-size:clamp(0.9rem,2vw,1rem); color:var(--text-muted); line-height:1.72; max-width:480px; margin-bottom:24px; }
+    .cta-feature-list { list-style:none; padding:0; margin:0 0 32px; display:flex; flex-direction:column; gap:10px; }
+    .cta-feature-list li { display:flex; align-items:center; gap:10px; font-size:0.9rem; color:var(--text-muted); }
+    .feat-icon { font-size:1.1rem; flex-shrink:0; }
+
+    /* Ã¢ââ¬Ã¢ââ¬ Calculator card Ã¢ââ¬Ã¢ââ¬ */
+    .calc-card {
+      background:var(--bg-card); border:1px solid var(--border-mid);
+      border-radius:var(--radius-xl); overflow:hidden;
+      box-shadow:0 24px 80px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.04);
+    }
+    .calc-topbar {
+      display:flex; align-items:center; gap:6px; padding:12px 16px;
+      background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border-subtle);
+    }
+    .mc-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    .calc-topbar-title { margin-left:8px; font-size:0.7rem; color:var(--text-dim); font-weight:500; letter-spacing:0.05em; }
+
+    /* Ã¢ââ¬Ã¢ââ¬ Tabs Ã¢ââ¬Ã¢ââ¬ */
+    .calc-tabs {
+      display:flex; border-bottom:1px solid var(--border-subtle); background:rgba(255,255,255,0.01);
+    }
+    .calc-tab {
+      flex:1; padding:10px 12px; background:transparent; border:none;
+      font-family:'Inter',sans-serif; font-size:0.82rem; font-weight:600;
+      color:var(--text-dim); cursor:pointer; transition:all var(--transition);
+      border-bottom:2px solid transparent; margin-bottom:-1px;
+    }
+    .calc-tab:hover { color:var(--text-muted); }
+    .mc-tab-active { color:var(--accent) !important; border-bottom-color:var(--accent) !important; }
+
+    /* Ã¢ââ¬Ã¢ââ¬ Shared form elements Ã¢ââ¬Ã¢ââ¬ */
+    .calc-body { padding:18px; display:flex; flex-direction:column; gap:12px; max-height:70vh; overflow-y:auto; }
+    .calc-field-group { display:flex; flex-direction:column; gap:5px; }
+    .calc-label { font-size:0.76rem; font-weight:600; color:var(--text-muted); display:flex; align-items:center; gap:6px; }
+    .calc-unit-badge { background:rgba(56,189,248,0.12); color:var(--accent); border-radius:4px; padding:1px 7px; font-size:0.65rem; font-weight:700; }
+    .calc-input {
+      width:100%; box-sizing:border-box; background:#0d1525; border:1px solid var(--border-mid);
+      border-radius:10px; padding:9px 13px; color:var(--text-white);
+      font-family:'Inter',sans-serif; font-size:0.93rem; font-weight:600; outline:none;
+      transition:border-color var(--transition),box-shadow var(--transition);
+    }
+    .calc-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(56,189,248,0.15); }
+    .calc-input::placeholder { color:var(--text-dim); font-weight:400; }
+    .calc-radio-group { display:flex; gap:8px; }
+    .calc-radio-btn {
+      flex:1; display:flex; align-items:center; justify-content:center; gap:6px;
+      padding:8px 10px; border:1px solid var(--border-mid); border-radius:10px; cursor:pointer;
+      font-size:0.8rem; font-weight:600; color:var(--text-muted);
+      background:rgba(255,255,255,0.02); transition:all var(--transition); user-select:none;
+    }
+    .calc-radio-btn input[type="radio"] { display:none; }
+    .calc-radio-btn.mc-active { border-color:var(--accent); background:rgba(56,189,248,0.1); color:var(--accent); }
+    .calc-select-wrapper { position:relative; }
+    .calc-select {
+      width:100%; appearance:none; background:#0d1525; border:1px solid var(--border-mid);
+      border-radius:10px; padding:9px 34px 9px 13px; color:var(--text-white);
+      font-family:'Inter',sans-serif; font-size:0.83rem; font-weight:600;
+      outline:none; cursor:pointer; transition:border-color var(--transition);
+    }
+    .calc-select:focus { border-color:var(--accent); }
+    .calc-chevron { position:absolute; right:11px; top:50%; transform:translateY(-50%); width:15px;height:15px; color:var(--text-dim); pointer-events:none; }
+    .calc-stepper { display:flex; align-items:stretch; background:#0d1525; border:1px solid var(--border-mid); border-radius:10px; overflow:hidden; width:fit-content; }
+    .stepper-btn { background:transparent; border:none; color:var(--text-muted); font-size:1.25rem; font-weight:700; padding:7px 16px; cursor:pointer; transition:background var(--transition),color var(--transition); line-height:1; }
+    .stepper-btn:hover { background:rgba(56,189,248,0.1); color:var(--accent); }
+    .stepper-btn:disabled { opacity:0.3; cursor:not-allowed; }
+    .stepper-val { min-width:38px; text-align:center; font-size:1rem; font-weight:800; color:var(--text-white); border-left:1px solid var(--border-subtle); border-right:1px solid var(--border-subtle); padding:7px 4px; font-variant-numeric:tabular-nums; display:flex; align-items:center; justify-content:center; }
+    .calc-submit-btn {
+      width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+      padding:11px; border:none; border-radius:10px;
+      background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);
+      color:#060a14; font-family:'Inter',sans-serif; font-size:0.93rem; font-weight:800;
+      cursor:pointer; transition:all 0.25s cubic-bezier(0.4,0,0.2,1);
+      box-shadow:0 4px 24px rgba(56,189,248,0.2);
+    }
+    .calc-submit-btn:hover { transform:translateY(-1px); box-shadow:0 8px 32px rgba(56,189,248,0.35); }
+    .calc-submit-btn:active { transform:translateY(0); }
+    .calc-error { font-size:0.78rem; color:#f87171; background:rgba(220,38,38,0.1); border:1px solid rgba(220,38,38,0.25); border-radius:8px; padding:8px 12px; }
+    .calc-results { animation:fadeSlideUp 0.4s cubic-bezier(0.4,0,0.2,1) both; }
+    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .calc-result-label { font-size:0.62rem; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-dim); margin-bottom:8px; }
+    .calc-result-grid { display:flex; align-items:center; gap:10px; }
+    .calc-result-card { flex:1; border-radius:12px; padding:12px 8px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .calc-result-water { background:rgba(56,189,248,0.07); border:1px solid rgba(56,189,248,0.2); }
+    .calc-result-scoop { background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2); }
+    .calc-result-plus { font-size:1.3rem; color:var(--text-dim); font-weight:300; flex-shrink:0; }
+    .crcard-icon { font-size:1.1rem; }
+    .crcard-val { font-size:1.75rem; font-weight:900; color:var(--accent); line-height:1; font-variant-numeric:tabular-nums; }
+    .calc-result-scoop .crcard-val { color:var(--accent-2); }
+    .crcard-unit { font-size:0.65rem; color:var(--text-muted); font-weight:500; }
+    .calc-result-detail { margin-top:8px; font-size:0.72rem; color:var(--text-dim); text-align:center; line-height:1.6; }
+
+    /* Ã¢ââ¬Ã¢ââ¬ Advanced panel specifics Ã¢ââ¬Ã¢ââ¬ */
+    .adv-section-title { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.09em; color:var(--accent); margin-bottom:6px; padding-bottom:6px; border-bottom:1px solid var(--border-subtle); }
+    .adv-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .adv-usda-link { display:inline-flex; align-items:center; gap:6px; font-size:0.76rem; color:var(--accent); text-decoration:none; padding:6px 0; transition:opacity var(--transition); }
+    .adv-usda-link:hover { opacity:0.75; }
+    .adv-kcal-hint { font-size:0.7rem; color:var(--accent); font-weight:600; min-height:1em; margin-top:2px; }
+    .adv-ac-info { font-size:0.75rem; color:var(--text-muted); background:rgba(56,189,248,0.06); border-left:3px solid var(--accent); border-radius:0 6px 6px 0; padding:8px 12px; margin-bottom:8px; line-height:1.5; }
+    .adv-ac-btn { width:100%; padding:9px; border:none; border-radius:10px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.3); color:var(--accent); font-family:'Inter',sans-serif; font-size:0.82rem; font-weight:700; cursor:pointer; transition:all var(--transition); }
+    .adv-ac-btn:hover { background:rgba(56,189,248,0.2); }
+    .adv-ac-result { display:flex; gap:16px; font-size:0.78rem; color:var(--text-muted); padding:8px 12px; background:rgba(255,255,255,0.03); border-radius:8px; }
+    .adv-ac-result strong { color:var(--accent); }
+    .adv-cards-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .adv-card { border-radius:10px; padding:10px; text-align:center; }
+    .adv-card-label { font-size:0.62rem; color:var(--text-dim); font-weight:600; text-transform:uppercase; letter-spacing:0.07em; margin-bottom:4px; }
+    .adv-card-val { font-size:1.5rem; font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+    .adv-card-unit { font-size:0.62rem; color:var(--text-muted); margin-top:3px; }
+    .adv-card-blue { background:rgba(96,165,250,0.08); border:1px solid rgba(96,165,250,0.2); } .adv-card-blue .adv-card-val { color:#60a5fa; }
+    .adv-card-green { background:rgba(52,211,153,0.08); border:1px solid rgba(52,211,153,0.2); } .adv-card-green .adv-card-val { color:#34d399; }
+    .adv-card-water { background:rgba(56,189,248,0.07); border:1px solid rgba(56,189,248,0.2); } .adv-card-water .adv-card-val { color:var(--accent); }
+    .adv-card-scoop { background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.2); } .adv-card-scoop .adv-card-val { color:var(--accent-2); }
+    .adv-table-wrap { overflow-x:auto; border-radius:10px; border:1px solid var(--border-subtle); }
+    .adv-table { width:100%; border-collapse:collapse; font-size:0.76rem; }
+    .adv-table th { background:#0d1525; color:var(--text-muted); font-weight:600; padding:8px 10px; text-align:center; border-bottom:1px solid var(--border-mid); }
+    .adv-table td { padding:7px 10px; text-align:center; color:var(--text-white); border-bottom:1px solid var(--border-subtle); font-variant-numeric:tabular-nums; }
+    .adv-table tr:last-child td { border-bottom:none; }
+    .adv-table tr:nth-child(even) td { background:rgba(255,255,255,0.02); }
+    .adv-ac-recs-box { background:rgba(56,189,248,0.05); border:1px solid rgba(56,189,248,0.15); border-radius:10px; padding:12px; font-size:0.78rem; color:var(--text-muted); line-height:1.6; display:flex; flex-direction:column; gap:4px; }
+    .adv-ac-recs-box strong { color:var(--accent); }
+    .adv-textarea { width:100%; box-sizing:border-box; background:#0d1525; border:1px solid var(--border-mid); border-radius:10px; padding:10px 13px; color:var(--text-white); font-family:'Inter',sans-serif; font-size:0.83rem; resize:vertical; outline:none; transition:border-color var(--transition); }
+    .adv-textarea:focus { border-color:var(--accent); }
+    .adv-pdf-btn {
+      width:100%; display:flex; align-items:center; justify-content:center; gap:8px;
+      padding:10px; border:1px solid var(--border-mid); border-radius:10px;
+      background:rgba(255,255,255,0.04); color:var(--text-muted);
+      font-family:'Inter',sans-serif; font-size:0.85rem; font-weight:700; cursor:pointer;
+      transition:all var(--transition);
+    }
+    .adv-pdf-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(56,189,248,0.06); }
+
+    /* Responsive */
+    @media (max-width:960px) { .cta-inner { grid-template-columns:1fr; } }
+    @media (max-width:480px) { .adv-row-2 { grid-template-columns:1fr; } .adv-cards-grid { grid-template-columns:1fr 1fr; } }
+  </style>
+
+  <script>
+  (function () {
+    /* Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬ DATA Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬ */
+    const CONCENTRACIONES = {
+      inicio:       [{ label:'13,5%  —  67,5 kcal/100ml', kcal:67.5 }, { label:'18%  —  74 kcal/100ml', kcal:74 }],
+      continuacion: [{ label:'15%  —  69 kcal/100ml',     kcal:69  }, { label:'20%  —  80 kcal/100ml', kcal:80 }]
+    };
+    const RANGOS_AC = {
+      '6-8':  { pct:35, min:30, max:40, nota:'Para 6-8 meses: la AC debe aportar entre el 30-40% del VCT.' },
+      '9-11': { pct:50, min:50, max:50, nota:'Para 9-11 meses: la AC debe aportar ~50% del VCT.' },
+      '12-23':{ pct:65, min:60, max:70, nota:'Para 12-23 meses: la AC debe aportar entre 60-70% del VCT.' }
+    };
+    const RECS_AC = [
+      { min:6, max:6.99, cons:'Puré procesado o papillas espesas.', comidas:'1-2 comidas principales/día.' },
+      { min:7, max:8.99, cons:'Alimentos desmenuzados, purés más gruesos.', comidas:'2-3 comidas principales/día.' },
+      { min:9, max:11.99, cons:'Alimentos cortados en trozos pequeños.', comidas:'3-4 comidas principales + 1-2 snacks/día.' },
+      { min:12, max:23.99, cons:'Consistencia familiar, adaptando cortes.', comidas:'3-4 comidas principales + 1-2 snacks/día.' }
+    ];
+    const TOMAS_MIN = 4, TOMAS_MAX = 8;
+
+    /* Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬ TABS Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬ */
+    const tabBasico   = document.getElementById('tab_basico');
+    const tabAvanzado = document.getElementById('tab_avanzado');
+    const panelBasico = document.getElementById('panel_basico');
+    const panelAdv    = document.getElementById('panel_avanzado');
+
+    tabBasico.addEventListener('click', () => {
+      tabBasico.classList.add('mc-tab-active');
+      tabAvanzado.classList.remove('mc-tab-active');
+      panelBasico.style.display = 'block';
+      panelAdv.style.display    = 'none';
+    });
+    tabAvanzado.addEventListener('click', () => {
+      tabAvanzado.classList.add('mc-tab-active');
+      tabBasico.classList.remove('mc-tab-active');
+      panelAdv.style.display    = 'block';
+      panelBasico.style.display = 'none';
+      syncAdvConcentraciones();
+    });
+
+    /* Ã¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢Â
+       MODO BÃÂSICO
+    Ã¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢Â */
+    let tomasB = 6;
+    const elCal    = document.getElementById('mc_calorias');
+    const elConc   = document.getElementById('mc_conc');
+    const elTomVal = document.getElementById('mc_tomas_val');
+    const elMenos  = document.getElementById('mc_menos');
+    const elMas    = document.getElementById('mc_mas');
+    const elBtn    = document.getElementById('mc_calcBtn');
+    const elRes    = document.getElementById('mc_results');
+    const elErr    = document.getElementById('mc_error');
+    const elAgua   = document.getElementById('mc_agua');
+    const elCac    = document.getElementById('mc_cacitos');
+    const elDet    = document.getElementById('mc_detail');
+    const radGroup = document.getElementById('mc_tipo_group');
+    const radBtns  = radGroup.querySelectorAll('.calc-radio-btn');
+
+    radBtns.forEach(lbl => {
+      lbl.addEventListener('click', () => {
+        radBtns.forEach(l => l.classList.remove('mc-active'));
+        lbl.classList.add('mc-active');
+        actualizarConcBasico();
+        ocultarBasico();
+      });
+    });
+
+    function getTipoB() { const r = radGroup.querySelector('input:checked'); return r ? r.value : 'inicio'; }
+    function actualizarConcBasico() {
+      elConc.innerHTML = CONCENTRACIONES[getTipoB()].map(o => `<option value="${o.kcal}">${o.label}</option>`).join('');
+    }
+    elConc.addEventListener('change', ocultarBasico);
+
+    function renderTomasB() {
+      elTomVal.textContent = tomasB;
+      elMenos.disabled = tomasB <= TOMAS_MIN;
+      elMas.disabled   = tomasB >= TOMAS_MAX;
+    }
+    elMenos.addEventListener('click', () => { if (tomasB > TOMAS_MIN) { tomasB--; renderTomasB(); ocultarBasico(); } });
+    elMas.addEventListener('click',   () => { if (tomasB < TOMAS_MAX) { tomasB++; renderTomasB(); ocultarBasico(); } });
+    renderTomasB();
+
+    elBtn.addEventListener('click', calcularBasico);
+    elCal.addEventListener('keydown', e => { if (e.key === 'Enter') calcularBasico(); });
+
+    function calcularBasico() {
+      ocultarBasico(); mostrarErrB('');
+      const kcalDia = parseFloat(elCal.value);
+      if (isNaN(kcalDia) || kcalDia <= 0) { mostrarErrB('Ingresá calorías válidas (> 0).'); return; }
+      const kcalPer100ml = parseFloat(elConc.value);
+      const kcalPerMl    = kcalPer100ml / 100;
+      const mlTotalDia   = kcalDia / kcalPerMl;
+      const mlPorToma    = mlTotalDia / tomasB;
+      let   medidas      = Math.round((mlPorToma / 30) * 2) / 2;
+      if   (medidas === 0 && mlPorToma > 0) medidas = 0.5;
+      const agua = medidas * 30;
+      [elAgua, elCac].forEach(el => { el.style.animation='none'; el.offsetHeight; el.style.animation=''; });
+      elAgua.textContent = agua.toFixed(0);
+      elCac.textContent  = medidas % 1 === 0 ? medidas.toFixed(0) : medidas.toFixed(1);
+      elDet.innerHTML    = `${mlTotalDia.toFixed(0)} ml fórmula/día &nbsp;·&nbsp; ${tomasB} tomas &nbsp;·&nbsp; ${(kcalDia/tomasB).toFixed(0)} kcal/toma`;
+      elRes.style.display = 'block';
+    }
+    function mostrarErrB(msg) { elErr.textContent=msg; elErr.style.display=msg?'block':'none'; }
+    function ocultarBasico() { elRes.style.display='none'; mostrarErrB(''); }
+
+    // Init básico
+    actualizarConcBasico();
+
+    /* Ã¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢Â
+       MODO AVANZADO
+    Ã¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢ÂÃ¢â¢Â */
+    let tomasA = 6;
+    let kcalFormulaNeta = 0;
+    let acCalculada     = false;
+
+    const advTipo    = document.getElementById('adv_tipo');
+    const advConc    = document.getElementById('adv_conc');
+    const advHint    = document.getElementById('adv_kcal_hint');
+    const advMenos   = document.getElementById('adv_menos');
+    const advMas     = document.getElementById('adv_mas');
+    const advTomVal  = document.getElementById('adv_tomas_val');
+    const advMeses   = document.getElementById('adv_meses');
+    const advKcal    = document.getElementById('adv_kcal');
+    const advFactor  = document.getElementById('adv_factor');
+    const advAcSect  = document.getElementById('adv_ac_section');
+    const advRangoAC = document.getElementById('adv_rango_ac');
+    const advPctAC   = document.getElementById('adv_pct_ac');
+    const advBtnAC   = document.getElementById('adv_btn_ac');
+    const advAcInfo  = document.getElementById('adv_ac_info');
+    const advAcRes   = document.getElementById('adv_ac_result');
+    const advAcKcal  = document.getElementById('adv_ac_kcal');
+    const advFormKcal= document.getElementById('adv_form_kcal');
+    const advErr     = document.getElementById('adv_error');
+    const advCalcBtn = document.getElementById('adv_calcBtn');
+    const advResults = document.getElementById('adv_results');
+    const advPdfBtn  = document.getElementById('adv_pdfBtn');
+
+    function syncAdvConcentraciones() {
+      const tipo = advTipo.value;
+      advConc.innerHTML = CONCENTRACIONES[tipo].map(o => `<option value="${o.kcal}">${o.label}</option>`).join('');
+      actualizarHint();
+    }
+    function actualizarHint() {
+      const v = parseFloat(advConc.value);
+      advHint.textContent = v ? `${v} kcal/100ml` : '';
+    }
+    advTipo.addEventListener('change', () => { syncAdvConcentraciones(); ocultarAdv(); });
+    advConc.addEventListener('change', () => { actualizarHint(); ocultarAdv(); });
+    syncAdvConcentraciones();
+
+    // Stepper avanzado
+    function renderTomasA() {
+      advTomVal.textContent = tomasA;
+      advMenos.disabled = tomasA <= TOMAS_MIN;
+      advMas.disabled   = tomasA >= TOMAS_MAX;
+    }
+    advMenos.addEventListener('click', () => { if (tomasA > TOMAS_MIN) { tomasA--; renderTomasA(); ocultarAdv(); } });
+    advMas.addEventListener('click',   () => { if (tomasA < TOMAS_MAX) { tomasA++; renderTomasA(); ocultarAdv(); } });
+    renderTomasA();
+
+    // Edad Ã¢â â mostrar/ocultar AC
+    advMeses.addEventListener('input', () => {
+      const m = parseFloat(advMeses.value);
+      advAcSect.style.display = (!isNaN(m) && m >= 6) ? 'block' : 'none';
+      acCalculada = false;
+      advAcRes.style.display = 'none';
+      ocultarAdv();
+      actualizarRangoAC();
+    });
+
+    function actualizarRangoAC() {
+      const m = parseFloat(advMeses.value);
+      if (isNaN(m) || m < 6) return;
+      let key = m < 9 ? '6-8' : m < 12 ? '9-11' : '12-23';
+      advRangoAC.value = key;
+      actualizarInfoAC();
+    }
+
+    function actualizarInfoAC() {
+      const cfg = RANGOS_AC[advRangoAC.value];
+      if (!cfg) return;
+      advPctAC.value = cfg.pct; advPctAC.min = cfg.min; advPctAC.max = cfg.max;
+      advAcInfo.textContent = cfg.nota;
+    }
+    advRangoAC.addEventListener('change', () => { actualizarInfoAC(); acCalculada=false; advAcRes.style.display='none'; });
+    actualizarInfoAC();
+
+    advBtnAC.addEventListener('click', () => {
+      const vct = parseFloat(advKcal.value);
+      const pct = parseFloat(advPctAC.value);
+      const cfg = RANGOS_AC[advRangoAC.value];
+      if (isNaN(vct) || vct <= 0)  { mostrarErrA('Ingresá las calorías totales.'); return; }
+      if (isNaN(pct) || pct < 0 || pct > 100) { mostrarErrA('El % AC debe estar entre 0 y 100.'); return; }
+      const kcalAC = vct * (pct / 100);
+      kcalFormulaNeta = vct - kcalAC;
+      advAcKcal.textContent   = kcalAC.toFixed(0);
+      advFormKcal.textContent = kcalFormulaNeta.toFixed(0);
+      advAcRes.style.display  = 'flex';
+      acCalculada = true;
+      mostrarErrA('');
+    });
+
+    advCalcBtn.addEventListener('click', calcularAvanzado);
+
+    function calcularAvanzado() {
+      ocultarAdv(); mostrarErrA('');
+      const vct    = parseFloat(advKcal.value);
+      const meses  = parseFloat(advMeses.value);
+      const factor = parseFloat(advFactor.value);
+      const kcalPer100ml = parseFloat(advConc.value);
+
+      if (isNaN(vct) || vct <= 0)         { mostrarErrA('Ingresá calorías válidas (> 0).'); return; }
+      if (!kcalPer100ml)                   { mostrarErrA('Seleccioná una concentración.'); return; }
+
+      // Si AC fue calculada, usar kcalFormulaNeta; si no, usar VCT completo
+
+      const kcalFormula = acCalculada ? kcalFormulaNeta : vct;
+      if (kcalFormula <= 0) { mostrarErrA('Calorías para fórmula resultan 0 o negativas.'); return; }
+
+      const kcalPerMl       = kcalPer100ml / 100;
+      const reqHidrico      = kcalFormula * factor;
+      const mlTotalFormula  = kcalFormula / kcalPerMl;
+      const mlPorToma       = mlTotalFormula / tomasA;
+      let   medidas         = Math.round((mlPorToma / 30) * 2) / 2;
+      if   (medidas === 0 && mlPorToma > 0) medidas = 0.5;
+      const agua            = medidas * 30;
+
+      // Llenar cards
+      document.getElementById('adv_req_hidrico').textContent = reqHidrico.toFixed(0);
+      document.getElementById('adv_vol_formula').textContent = mlTotalFormula.toFixed(0);
+      document.getElementById('adv_agua_toma').textContent   = agua.toFixed(0);
+      document.getElementById('adv_cac_toma').textContent    = medidas % 1 === 0 ? medidas.toFixed(0) : medidas.toFixed(1);
+
+      // Planificador
+      const schedBody = document.getElementById('adv_schedule');
+      const kcalToma  = kcalFormula / tomasA;
+      const intervalo = 24 / tomasA;
+      let rows = '';
+      for (let i = 0; i < tomasA; i++) {
+        let h = 7 + i * intervalo;
+        if (h >= 24) h -= 24;
+        const hStr = `${String(Math.floor(h)).padStart(2,'0')}:${String(Math.round((h%1)*60)).padStart(2,'0')}`;
+        rows += `<tr><td>${hStr}</td><td>${medidas % 1 === 0 ? medidas.toFixed(0) : medidas.toFixed(1)} med. + ${agua.toFixed(0)} ml agua</td><td>${kcalToma.toFixed(0)} kcal</td></tr>`;
+      }
+      schedBody.innerHTML = rows;
+
+      // Recomendaciones AC
+      const advAcRecs = document.getElementById('adv_ac_recs');
+      const advAcRecsContent = document.getElementById('adv_ac_recs_content');
+      if (acCalculada && !isNaN(meses) && meses >= 6) {
+        const rec = RECS_AC.find(r => meses >= r.min && meses <= r.max);
+        if (rec) {
+          advAcRecsContent.innerHTML = `<p><strong>Consistencia:</strong> ${rec.cons}</p><p><strong>Frecuencia:</strong> ${rec.comidas}</p><p><strong>Kcal de AC:</strong> ${advAcKcal.textContent} kcal/día</p>`;
+          advAcRecs.style.display = 'block';
+        }
+      } else {
+        advAcRecs.style.display = 'none';
+      }
+
+      advResults.style.display = 'block';
+    }
+
+    function mostrarErrA(msg) { advErr.textContent=msg; advErr.style.display=msg?'block':'none'; }
+    function ocultarAdv() { advResults.style.display='none'; mostrarErrA(''); acCalculada=false; advAcRes.style.display='none'; }
+
+    /* Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬ PDF Ã¢ââ¬Ã¢ââ¬Ã¢ââ¬ */
+    advPdfBtn.addEventListener('click', generarPDF);
+
+    function generarPDF() {
+      if (typeof window.jspdf === 'undefined') { alert('Las librerías PDF aún se están cargando. Intentá en un momento.'); return; }
+      const { jsPDF } = window.jspdf;
+
+      const nombre   = document.getElementById('adv_nombre').value.trim() || 'No especificado';
+      const peso     = document.getElementById('adv_peso').value  || '—';
+      const meses    = document.getElementById('adv_meses').value || '—';
+      const notas    = document.getElementById('adv_notas').value.trim() || 'Sin recomendaciones adicionales.';
+      const agua     = document.getElementById('adv_agua_toma').textContent;
+      const cac      = document.getElementById('adv_cac_toma').textContent;
+      const req      = document.getElementById('adv_req_hidrico').textContent;
+      const vol      = document.getElementById('adv_vol_formula').textContent;
+      const kcalT    = document.getElementById('adv_kcal').value || '—';
+      const tipo     = document.getElementById('adv_tipo').value === 'inicio' ? 'Inicio' : 'Continuación';
+      const rows     = [];
+      document.querySelectorAll('#adv_schedule tr').forEach(tr => {
+        rows.push(Array.from(tr.cells).map(c => c.textContent));
+      });
+
+      const pdf  = new jsPDF('p', 'mm', 'a4');
+      const W    = pdf.internal.pageSize.getWidth();
+      const BLUE      = [30, 100, 200];
+      const BLUE_LITE = [240, 246, 255];
+      const GRAY      = [100, 110, 130];
+      const DARK      = [30, 35, 45];
+      const WHITE     = [255, 255, 255];
+      let y = 0;
+
+      /* ── ENCABEZADO ─────────────────────────────── */
+      pdf.setFillColor(...BLUE); pdf.rect(0, 0, W, 28, 'F');
+      pdf.setTextColor(...WHITE); pdf.setFontSize(16); pdf.setFont('helvetica','bold');
+      pdf.text('Plan de Alimentación — Mamaderas', W/2, 12, {align:'center'});
+      pdf.setFontSize(8); pdf.setFont('helvetica','normal');
+      pdf.text('Cátedra de Nutrición Infantil  ·  ' + new Date().toLocaleDateString('es-AR'), W/2, 21, {align:'center'});
+      y = 36;
+
+      /* ── DATOS DEL PACIENTE ─────────────────────── */
+      pdf.setFillColor(...BLUE_LITE); pdf.roundedRect(10, y-2, W-20, 22, 2, 2, 'F');
+      pdf.setDrawColor(...BLUE); pdf.setLineWidth(0.4); pdf.roundedRect(10, y-2, W-20, 22, 2, 2, 'S');
+      // Etiquetas
+      pdf.setTextColor(...GRAY); pdf.setFontSize(7); pdf.setFont('helvetica','normal');
+      pdf.text('PACIENTE', 14, y+4);
+      pdf.text('EDAD', 95, y+4); pdf.text('PESO', 125, y+4);
+      pdf.text('FÓRMULA', 150, y+4); pdf.text('KCAL/DÍA', 175, y+4);
+      // Valores
+      pdf.setTextColor(...DARK); pdf.setFontSize(10); pdf.setFont('helvetica','bold');
+      pdf.text(nombre, 14, y+13);
+      pdf.setFontSize(9);
+      pdf.text(meses+' m', 95, y+13); pdf.text(peso+' kg', 125, y+13);
+      pdf.text(tipo, 150, y+13); pdf.text(kcalT+' kcal', 175, y+13);
+      y += 28;
+
+      /* ── SECCIÓN HELPER ─────────────────────────── */
+      const seccion = (titulo, yy) => {
+        pdf.setTextColor(...BLUE); pdf.setFontSize(9); pdf.setFont('helvetica','bold');
+        pdf.text(titulo.toUpperCase(), 10, yy);
+        pdf.setDrawColor(...BLUE); pdf.setLineWidth(0.5);
+        pdf.line(10, yy+1.5, W-10, yy+1.5);
+      };
+
+      /* ── RESULTADOS ─────────────────────────────── */
+      seccion('Resultados del cálculo', y); y+=6;
+      const cards = [
+        {l:'Req. Hídricos', v:req+' ml/día'},
+        {l:'Vol. Fórmula',  v:vol+' ml/día'},
+        {l:'Agua / Toma',   v:agua+' ml'},
+        {l:'Cacitos / Toma',v:cac+' med.'},
+      ];
+      const cw = (W-24)/4;
+      cards.forEach((c,i) => {
+        const cx = 10 + i*(cw+1.3);
+        pdf.setFillColor(...BLUE_LITE); pdf.roundedRect(cx, y, cw, 20, 2, 2, 'F');
+        pdf.setDrawColor(...BLUE); pdf.setLineWidth(0.3); pdf.roundedRect(cx, y, cw, 20, 2, 2, 'S');
+        pdf.setTextColor(...GRAY); pdf.setFontSize(7); pdf.setFont('helvetica','normal');
+        pdf.text(c.l, cx+cw/2, y+7, {align:'center'});
+        pdf.setTextColor(...BLUE); pdf.setFontSize(11); pdf.setFont('helvetica','bold');
+        pdf.text(c.v, cx+cw/2, y+16, {align:'center'});
+      });
+      y += 26;
+
+      /* ── PLANIFICADOR ───────────────────────────── */
+      seccion('Planificador diario de tomas', y); y+=6;
+      const cols = [28, 113, 34];
+      const hdrs = ['Hora', 'Preparación', 'kcal/toma'];
+      // Encabezado tabla
+      pdf.setFillColor(...BLUE); pdf.rect(10, y, W-20, 8, 'F');
+      pdf.setTextColor(...WHITE); pdf.setFontSize(8); pdf.setFont('helvetica','bold');
+      let tx = 13;
+      hdrs.forEach((h,i) => { pdf.text(h, tx, y+5.5); tx+=cols[i]; });
+      y+=8;
+      // Filas
+      rows.forEach((row,idx) => {
+        const rh = 7;
+        pdf.setFillColor(idx%2===0 ? 248 : 255, idx%2===0 ? 250 : 255, idx%2===0 ? 252 : 255);
+        pdf.rect(10, y, W-20, rh, 'F');
+        pdf.setDrawColor(220,225,235); pdf.setLineWidth(0.15);
+        pdf.line(10, y+rh, W-10, y+rh);
+        pdf.setTextColor(...DARK); pdf.setFontSize(8); pdf.setFont('helvetica','normal');
+        tx=13;
+        row.forEach((cell,i) => { pdf.text(cell, tx, y+5); tx+=cols[i]; });
+        y+=rh;
+      });
+      // Borde exterior
+      pdf.setDrawColor(...BLUE); pdf.setLineWidth(0.4);
+      pdf.rect(10, y-rows.length*7-8, W-20, rows.length*7+8, 'S');
+      y+=8;
+
+      /* ── AC RECOMENDACIONES ─────────────────────── */
+      if (document.getElementById('adv_ac_recs').style.display !== 'none') {
+        const txt = document.getElementById('adv_ac_recs_content').innerText;
+        seccion('Recomendaciones de alimentación complementaria', y); y+=6;
+        const ls = pdf.splitTextToSize(txt, W-28);
+        const bh = ls.length*5+10;
+        pdf.setFillColor(...BLUE_LITE); pdf.roundedRect(10, y, W-20, bh, 2,2,'F');
+        pdf.setTextColor(...DARK); pdf.setFontSize(8); pdf.setFont('helvetica','normal');
+        pdf.text(ls, 14, y+6);
+        y+=bh+6;
+      }
+
+      /* ── NOTAS ──────────────────────────────────── */
+      seccion('Recomendaciones adicionales', y); y+=6;
+      const nl = pdf.splitTextToSize(notas, W-28);
+      const nh = nl.length*5+10;
+      pdf.setFillColor(255,253,230); pdf.roundedRect(10, y, W-20, nh, 2,2,'F');
+      pdf.setDrawColor(220,180,0); pdf.setLineWidth(0.3); pdf.roundedRect(10, y, W-20, nh, 2,2,'S');
+      pdf.setTextColor(...DARK); pdf.setFontSize(8); pdf.setFont('helvetica','normal');
+      pdf.text(nl, 14, y+6);
+
+      /* ── FOOTER ─────────────────────────────────── */
+      const pH = pdf.internal.pageSize.getHeight();
+      pdf.setFillColor(...BLUE_LITE); pdf.rect(0, pH-12, W, 12, 'F');
+      pdf.setDrawColor(...BLUE); pdf.setLineWidth(0.3); pdf.line(0, pH-12, W, pH-12);
+      pdf.setTextColor(...GRAY); pdf.setFontSize(7); pdf.setFont('helvetica','italic');
+      pdf.text('Este documento es de carácter orientativo. No reemplaza la consulta con el profesional de salud.', W/2, pH-5, {align:'center'});
+
+      pdf.save(`Plan_${nombre.replace(/\s+/g,'_')}.pdf`);
+    }
+
+  })();
+  </script>
+
+</body>
+</html>

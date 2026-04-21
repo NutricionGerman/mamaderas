@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centro de Capacitación · Nutrición Pediátrica</title>
+  <meta name="description" content="Centro de capacitación interactivo sobre preparación de mamaderas y uso de la calculadora nutricional pediátrica.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =============================================
+       DESIGN TOKENS & RESET
+    ============================================= */
+    :root {
+      --bg-deep:       #080c17;
+      --bg-surface:    #0f1623;
+      --bg-card:       #131d2e;
+      --bg-field:      #0d1525;
+      --border-subtle: rgba(255,255,255,0.06);
+      --border-mid:    rgba(255,255,255,0.12);
+
+      --accent:        #38bdf8;
+      --accent-dim:    rgba(56,189,248,0.1);
+      --purple:        #a78bfa;
+      --purple-dim:    rgba(167,139,250,0.12);
+      --green:         #34d399;
+      --green-dim:     rgba(52,211,153,0.12);
+      --amber:         #fbbf24;
+      --amber-dim:     rgba(251,191,36,0.12);
+
+      --correct:       #22c55e;
+      --correct-bg:    rgba(34,197,94,0.12);
+      --incorrect:     #ef4444;
+      --incorrect-bg:  rgba(239,68,68,0.12);
+
+      --text-white:    #f1f5f9;
+      --text-muted:    #94a3b8;
+      --text-dim:      #475569;
+
+      --radius-sm:     8px;
+      --radius-md:     14px;
+      --radius-lg:     20px;
+      --radius-xl:     28px;
+      --transition:    0.25s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-white);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 15% 5%,  rgba(56,189,248,0.07)  0%, transparent 55%),
+        radial-gradient(ellipse 60% 55% at 85% 85%, rgba(167,139,250,0.08) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* =============================================
+       VISTAS (SPA logic)
+    ============================================= */
+    .view {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      min-height: 100vh;
+    }
+
+    .view.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =============================================
+       NAVBAR (Sticky)
+    ============================================= */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px;
+      background: rgba(8,12,23,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+    .nav-btn-back {
+      padding: 8px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255,255,255,0.05);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: none; /* Solo visible en módulos */
+      transition: all var(--transition);
+    }
+    .nav-btn-back:hover { background: rgba(255,255,255,0.1); color: var(--text-white); }
+    .nav-btn-back svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+    .nav-title { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); }
+    .nav-score-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--purple-dim);
+      border: 1px solid rgba(167,139,250,0.2);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--purple);
+    }
+
+    /* =============================================
+       DASHBOARD VIEW
+    ============================================= */
+    .dashboard-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+
+    .header { text-align: center; margin-bottom: 50px; }
+    .header-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-dim); border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 100px; padding: 5px 16px; font-size: 0.72rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 20px;
+    }
+    .header h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 900; line-height: 1.1; margin-bottom: 12px; }
+    .header h1 span { background: linear-gradient(90deg, var(--accent), var(--purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .stats-bar {
+      display: flex; align-items: center; justify-content: center; gap: 30px;
+      padding: 20px; background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg); margin-bottom: 40px; flex-wrap: wrap;
+    }
+    .stat-item { display: flex; flex-direction: column; align-items: center; }
+    .stat-value { font-size: 1.6rem; font-weight: 800; }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; color: var(--text-dim); }
+
+    .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    
+    .module-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl);
+      padding: 28px; cursor: pointer; transition: all var(--transition); display: flex; flex-direction: column; gap: 16px;
+    }
+    .module-card:hover { transform: translateY(-5px); border-color: var(--border-mid); box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+    
+    .card-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+    .card-icon.sky { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(56,189,248,0.2); }
+    .card-icon.purple { background: var(--purple-dim); color: var(--purple); border: 1px solid rgba(167,139,250,0.2); }
+    .card-icon svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2.2; }
+
+    .card-title { font-size: 1.25rem; font-weight: 800; color: var(--text-white); }
+    .card-desc { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; min-height: 50px; }
+    
+    .card-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-subtle); }
+    .progress-track { height: 4px; background: var(--border-subtle); border-radius: 2px; overflow: hidden; margin: 10px 0; }
+    .progress-fill { height: 100%; width: 0%; transition: width 0.8s ease; }
+    .progress-fill.sky { background: var(--accent); }
+    .progress-fill.purple { background: var(--purple); }
+
+    /* =============================================
+       VIDEO MODULE VIEW (Merged from tp6-teoria.html)
+    ============================================= */
+    .module-view-container {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      height: calc(100vh - 61px);
+    }
+    
+    .video-side { background: #000; position: relative; display: flex; flex-direction: column; }
+    video { width: 100%; height: 100%; object-fit: contain; }
+    
+    .video-overlay {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 50;
+    }
+    .video-overlay.active { display: flex; }
+
+    .quiz-side { background: var(--bg-surface); border-left: 1px solid var(--border-subtle); overflow-y: auto; display: flex; flex-direction: column; }
+    .quiz-header { padding: 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; }
+    .quiz-title { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: var(--text-dim); }
+
+    .question-box { padding: 24px; flex: 1; }
+    .question-text { font-size: 1.05rem; font-weight: 600; margin-bottom: 24px; color: var(--text-white); }
+    .options-list { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn {
+      padding: 14px 18px; border-radius: 12px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-subtle); color: var(--text-white); text-align: left;
+      cursor: pointer; transition: all 0.2s; font-family: inherit; font-size: 0.9rem;
+    }
+    .option-btn:hover:not(:disabled) { transform: translateX(4px); background: rgba(255,255,255,0.08); border-color: var(--accent); }
+    .option-btn.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+    .option-btn.wrong { background: var(--incorrect-bg); border-color: var(--incorrect); color: var(--incorrect); }
+    .option-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    /* =============================================
+       TUTORIAL VIEW (Merged from tutorial.html)
+    ============================================= */
+    .tutorial-container { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+    .tut-header { margin-bottom: 30px; }
+    .tut-step-tag { font-size: 0.7rem; font-weight: 800; color: var(--purple); text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .tut-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+    
+    .mockup { background: var(--bg-card); border-radius: 20px; border: 1px solid var(--border-mid); overflow: hidden; margin-bottom: 30px; }
+    .mockup-top { background: var(--bg-surface); padding: 10px 15px; border-bottom: 1px solid var(--border-subtle); display: flex; gap: 5px; }
+    .m-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .mockup-content { padding: 24px; }
+
+    .fake-input { 
+      background: var(--bg-field); border: 1px solid var(--border-mid); border-radius: 8px; 
+      padding: 10px; width: 100%; color: #fff; margin-top: 5px; font-weight: 600;
+    }
+    .fake-input.active { border-color: var(--purple); box-shadow: 0 0 15px var(--purple-glow); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+    /* =============================================
+       GENERAL UTILITIES
+    ============================================= */
+    .btn-main {
+      padding: 12px 24px; border-radius: 12px; font-weight: 700; border: none; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; transition: all var(--transition);
+      font-family: inherit; font-size: 0.9rem;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #6366f1); color: #fff; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3); }
+
+    @media (max-width: 850px) {
+      .module-view-container { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+      .video-side { height: 56vw; }
+      .quiz-side { min-height: 400px; border-left: none; border-top: 1px solid var(--border-subtle); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR COMÚN -->
+<nav class="nav">
+  <div class="nav-left">
+    <button class="nav-btn-back" id="btnBack" onclick="router.home()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <span class="nav-title" id="navTitle">Centro de Capacitación</span>
+  </div>
+  <div class="nav-score-pill">
+    ⭐ <span id="navGlobalScore">0</span> pts
+  </div>
+</nav>
+
+<!-- 1. DASHBOARD VIEW -->
+<div id="view-home" class="view active">
+  <div class="dashboard-container">
+    <header class="header">
+      <div class="header-eyebrow">Plataforma Educativa</div>
+      <h1><span>Módulos de Aprendizaje</span></h1>
+      <p>Dominá la técnica de preparación y el uso de la calculadora oficial.</p>
+    </header>
+
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-value" id="stat-total-score" style="color: var(--accent)">0</span>
+        <span class="stat-label">Puntaje Total</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="stat-modules" style="color: var(--green)">0/2</span>
+        <span class="stat-label">Módulos</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="stat-questions" style="color: var(--purple)">0</span>
+        <span class="stat-label">Preguntas</span>
+      </div>
+    </div>
+
+    <div class="modules-grid">
+      <!-- Card Módulo 1 -->
+      <div class="module-card" onclick="router.video()">
+        <div class="card-icon sky">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="card-title">Técnica: Paso a Paso</div>
+        <div class="card-desc">Aprendé higiene y preparación mediante un video interactivo con preguntas en tiempo real.</div>
+        <div class="card-footer">
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--text-dim);">
+            <span>PROGRESO</span>
+            <span id="prog1-text">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill sky" id="prog1-fill"></div></div>
+          <button class="btn-main btn-primary" style="width: 100%; margin-top: 10px;">COMENZAR</button>
+        </div>
+      </div>
+
+      <!-- Card Módulo 2 -->
+      <div class="module-card" onclick="router.tutorial()">
+        <div class="card-icon purple">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>
+        </div>
+        <div class="card-title">Uso de la Calculadora</div>
+        <div class="card-desc">Tutorial práctico con casos clínicos reales para dominar el cálculo de fórmulas lácteas.</div>
+        <div class="card-footer">
+          <div style="display: flex; justify-content: space-between; font-size: 0.7rem; font-weight: 700; color: var(--text-dim);">
+            <span>PROGRESO</span>
+            <span id="prog2-text">0%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill purple" id="prog2-fill"></div></div>
+          <button class="btn-main btn-primary" style="width: 100%; margin-top: 10px;">COMENZAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. VIDEO VIEW -->
+<div id="view-video" class="view">
+  <div class="module-view-container">
+    <div class="video-side">
+      <video id="modVideo" style="width:100%; height:100%;" controls preload="auto">
+        <source src="/Teoria/mamaderas_web.mp4" type="video/mp4">
+        <source src="/Teoria/mamaderas.mp4" type="video/mp4">
+        Tu navegador no soporta el formato de video.
+      </video>
+      <div class="video-overlay" id="vidOverlay">
+        <div style="color:#fff; text-align:center;">
+          <div style="font-size:3rem;">🧠</div>
+          <div style="font-weight:800; font-size:1.2rem;">PREGUNTA EN CURSO</div>
+          <p style="font-size:0.8rem; opacity:0.8;">Respondé a la derecha para continuar</p>
+        </div>
+      </div>
+    </div>
+    <div class="quiz-side">
+      <div class="quiz-header">
+        <div class="quiz-title">PREGUNTAS DEL VIDEO</div>
+        <div style="font-size:0.7rem; font-weight:800; color:var(--accent);" id="questionsRemain">0/8</div>
+      </div>
+      <div class="question-box" id="vidQuestionArea">
+        <!-- Se llena con JS -->
+        <div style="text-align:center; padding-top:40px; color:var(--text-dim);">
+           <h3>Mirá el video</h3>
+           <p>Las preguntas aparecerán automáticamente.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. TUTORIAL VIEW -->
+<div id="view-tutorial" class="view">
+  <div class="tutorial-container">
+    <div id="tutContent">
+      <!-- Se llena dinámicamente -->
+    </div>
+  </div>
+</div>
+
+<script>
+  /* -----------------------------------------------------------
+     1. DATOS DE LOS MÓDULOS
+  ----------------------------------------------------------- */
+  const VIDEO_QUIZ = [
+    { time: 15, q: "¿Cuál es el primer paso antes de preparar cualquier mamadera?", options: ["Ponerse guantes", "Lavarse bien las manos", "Esterilizar la mamadera con alcohol", "Lavar la mamadera"], correct: 1 },
+    { time: 45, q: "¿Cuánto tiempo debe hervir el agua?", options: ["5 minutos", "10 minutos", "No hace falta que hierva", "3 minutos"], correct: 3 },
+    { time: 90, q: "Al medir el agua, ¿cómo debe estar el biberón?", options: ["Inclinado", "Sobre una superficie plana", "En el aire", "No importa"], correct: 1 },
+    { time: 140, q: "El polvo se agrega...", options: ["Antes del agua", "Después del agua", "Al mismo tiempo", "Depende de la marca"], correct: 1 },
+    { time: 180, q: "¿Cómo se enrasa el cacito de leche?", options: ["Con el dedo", "Sacudiéndolo", "Con el lomo de un cuchillo limpio", "Apretándolo fuerte"], correct: 2 },
+    { time: 220, q: "El movimiento para mezclar debe ser...", options: ["Agitar fuerte arriba y abajo", "Circular o suave de arriba a abajo", "Con una cuchara", "No hay que mezclar"], correct: 1 }
+  ];
+
+  const TUTORIAL_STEPS = [
+    { 
+      title: "Introducción", 
+      desc: "Vamos a usar a Lucía como ejemplo. Pesa 5.2kg y tiene 3 meses.",
+      mockup: `<div>Peso: <span class='fake-input active'>5.2</span> kg</div>`,
+      q: "¿En qué unidad de medida se ingresa el peso?",
+      options: ["Gramos", "Kilogramos", "Libras"],
+      correct: 1
+    },
+    { 
+      title: "Fórmula y Dilución", 
+      desc: "El médico indica una dilución del 13%.",
+      mockup: `<div>Dilución: <span class='fake-input active'>13</span> %</div>`,
+      q: "Si la dilución es al 15%, ¿pondrías más o menos polvo que al 13%?",
+      options: ["Más polvo", "Menos polvo", "Lo mismo"],
+      correct: 0
+    },
+    { 
+      title: "Resultados", 
+      desc: "La calculadora dice que necesita 117ml de agua y 4 cacitos.",
+      mockup: `<div style='text-align:center; font-size:1.5rem; color:var(--accent);'>117ml Agua + 4 Cacitos</div>`,
+      q: "¿Qué se pone primero en la mamadera según lo que vimos?",
+      options: ["El polvo", "El agua", "Se mezclan afuera"],
+      correct: 1
+    }
+  ];
+
+  /* -----------------------------------------------------------
+     2. ROUTER & VIEWS
+  ----------------------------------------------------------- */
+  const router = {
+    current: 'home',
+    home() { this.show('home'); updateDashboard(); this.stopVideo(); },
+    video() { this.show('video'); initVideoModule(); },
+    tutorial() { this.show('tutorial'); initTutorialModule(); },
+    show(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      this.current = viewId;
+      
+      // Update UI
+      const btnBack = document.getElementById('btnBack');
+      const title   = document.getElementById('navTitle');
+      if(viewId === 'home') {
+        btnBack.style.display = 'none';
+        title.textContent = 'Centro de Capacitación';
+      } else {
+        btnBack.style.display = 'block';
+        title.textContent = viewId === 'video' ? 'Módulo 1: Técnica' : 'Módulo 2: Tutorial';
+      }
+      window.scrollTo(0,0);
+    },
+    stopVideo() {
+      const v = document.getElementById('modVideo');
+      v.pause();
+    }
+  };
+
+  /* -----------------------------------------------------------
+     3. LÓGICA DE VIDEO
+  ----------------------------------------------------------- */
+  let videoQuestionsDone = new Set();
+  function initVideoModule() {
+    const video = document.getElementById('modVideo');
+    const qArea = document.getElementById('vidQuestionArea');
+    const overlay = document.getElementById('vidOverlay');
+    videoQuestionsDone.clear();
+    video.load(); // Forzar carga
+    qArea.innerHTML = '<div style="text-align:center; padding-top:40px; color:var(--text-dim);"><h3>Dale Play al video</h3><p>Las preguntas aparecerán automáticamente.</p></div>';
+    
+    // Debug
+    video.onerror = () => {
+      console.error("Error al cargar el video:", video.error);
+      qArea.innerHTML = `<div style="color:var(--incorrect); text-align:center; padding-top:20px;">
+        <h3>Error al cargar video</h3>
+        <p>Asegurate de que el archivo <strong>mamaderas_web.mp4</strong> esté en la carpeta /Teoria.</p>
+        <button class="btn-main btn-primary" onclick="location.reload()">Reintentar</button>
+      </div>`;
+    };
+    
+    video.ontimeupdate = () => {
+      const currentTime = Math.floor(video.currentTime);
+      const q = VIDEO_QUIZ.find(item => item.time === currentTime && !videoQuestionsDone.has(currentTime));
+      if(q) {
+        video.pause();
+        videoQuestionsDone.add(currentTime);
+        overlay.classList.add('active');
+        renderVideoQuestion(q);
+      }
+    };
+  }
+
+  function renderVideoQuestion(qData) {
+    const qArea = document.getElementById('vidQuestionArea');
+    const overlay = document.getElementById('vidOverlay');
+    const video = document.getElementById('modVideo');
+
+    qArea.innerHTML = `
+      <div class="question-text">${qData.q}</div>
+      <div class="options-list">
+        ${qData.options.map((opt, i) => `
+          <button class="option-btn" onclick="checkVideoAnswer(this, ${i}, ${qData.correct})">${opt}</button>
+        `).join('')}
+      </div>
+    `;
+    document.getElementById('questionsRemain').textContent = `${videoQuestionsDone.size}/${VIDEO_QUIZ.length}`;
+  }
+
+  window.checkVideoAnswer = (btn, selected, correct) => {
+    const btns = btn.parentElement.querySelectorAll('.option-btn');
+    btns.forEach(b => b.disabled = true);
+    
+    if(selected === correct) {
+      btn.classList.add('correct');
+      addScore(10);
+      updateProgress(1, Math.round((videoQuestionsDone.size / VIDEO_QUIZ.length) * 100));
+      setTimeout(() => {
+        document.getElementById('vidOverlay').classList.remove('active');
+        document.getElementById('modVideo').play();
+        document.getElementById('vidQuestionArea').innerHTML = '<h3>¡Correcto!</h3><p>Continuando video...</p>';
+      }, 1500);
+    } else {
+      btn.classList.add('wrong');
+      btns[correct].classList.add('correct');
+      setTimeout(() => {
+        // Retroceder 5 segundos para repasar
+        const video = document.getElementById('modVideo');
+        video.currentTime = Math.max(0, video.currentTime - 10);
+        videoQuestionsDone.delete(Math.floor(video.currentTime + 10));
+        document.getElementById('vidOverlay').classList.remove('active');
+        video.play();
+        document.getElementById('vidQuestionArea').innerHTML = '<p>Reintentando paso...</p>';
+      }, 2500);
+    }
+  };
+
+  /* -----------------------------------------------------------
+     4. LÓGICA DE TUTORIAL
+  ----------------------------------------------------------- */
+  let currentTutStep = 0;
+  function initTutorialModule() {
+    currentTutStep = 0;
+    renderTutStep();
+  }
+
+  function renderTutStep() {
+    const step = TUTORIAL_STEPS[currentTutStep];
+    const area = document.getElementById('tutContent');
+    area.innerHTML = `
+      <div class="tut-header">
+        <span class="tut-step-tag">Paso ${currentTutStep + 1} de ${TUTORIAL_STEPS.length}</span>
+        <h2 class="tut-title">${step.title}</h2>
+        <p style="color:var(--text-muted); line-height:1.6;">${step.desc}</p>
+      </div>
+      <div class="mockup">
+        <div class="mockup-top"><div class="m-dot" style="background:#ff5f56"></div><div class="m-dot" style="background:#ffbd2e"></div><div class="m-dot" style="background:#27c93f"></div></div>
+        <div class="mockup-content">${step.mockup}</div>
+      </div>
+      <div class="question-box" style="background:var(--bg-card); border-radius:15px; border:1px solid var(--border-subtle);">
+        <div class="question-text" style="font-size:0.95rem;">${step.q}</div>
+        <div class="options-list">
+          ${step.options.map((opt, i) => `
+            <button class="option-btn" onclick="checkTutAnswer(this, ${i}, ${step.correct})">${opt}</button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  window.checkTutAnswer = (btn, selected, correct) => {
+    const btns = btn.parentElement.querySelectorAll('.option-btn');
+    btns.forEach(b => b.disabled = true);
+    if(selected === correct) {
+      btn.classList.add('correct');
+      addScore(20);
+      setTimeout(() => {
+        currentTutStep++;
+        if(currentTutStep < TUTORIAL_STEPS.length) {
+          renderTutStep();
+          updateProgress(2, Math.round((currentTutStep / TUTORIAL_STEPS.length) * 100));
+        } else {
+          updateProgress(2, 100);
+          showTutComplete();
+        }
+      }, 1500);
+    } else {
+      btn.classList.add('wrong');
+      btns[correct].classList.add('correct');
+      setTimeout(() => {
+        renderTutStep(); // Reset step
+      }, 2500);
+    }
+  };
+
+  function showTutComplete() {
+    document.getElementById('tutContent').innerHTML = `
+      <div style="text-align:center; padding:60px 20px;">
+        <div style="font-size:4rem;">🎓</div>
+        <h2 class="tut-title">¡Tutorial Completado!</h2>
+        <p style="color:var(--text-muted); margin-bottom:30px;">Ahora ya sos un experto usando la calculadora.</p>
+        <button class="btn-main btn-primary" onclick="router.home()">VOLVER AL INICIO</button>
+      </div>
+    `;
+  }
+
+  /* -----------------------------------------------------------
+     5. ESTADO & PERSISTENCIA
+  ----------------------------------------------------------- */
+  function addScore(pts) {
+    let score = parseInt(localStorage.getItem('glob_score') || '0');
+    score += pts;
+    localStorage.setItem('glob_score', score);
+    document.getElementById('navGlobalScore').textContent = score;
+    
+    // Incrementar contador de preguntas
+    let qTotal = parseInt(localStorage.getItem('glob_questions') || '0');
+    localStorage.setItem('glob_questions', qTotal + 1);
+  }
+
+  function updateProgress(modId, pct) {
+    localStorage.setItem(`mod${modId}_progress`, pct);
+  }
+
+  function updateDashboard() {
+    const score = localStorage.getItem('glob_score') || '0';
+    const qTotal = localStorage.getItem('glob_questions') || '0';
+    const p1 = localStorage.getItem('mod1_progress') || '0';
+    const p2 = localStorage.getItem('mod2_progress') || '0';
+    
+    document.getElementById('stat-total-score').textContent = score;
+    document.getElementById('navGlobalScore').textContent = score;
+    document.getElementById('stat-questions').textContent = qTotal;
+    
+    let complete = 0;
+    if(p1 == 100) complete++;
+    if(p2 == 100) complete++;
+    document.getElementById('stat-modules').textContent = `${complete}/2`;
+
+    document.getElementById('prog1-text').textContent = p1 + '%';
+    document.getElementById('prog1-fill').style.width = p1 + '%';
+    document.getElementById('prog2-text').textContent = p2 + '%';
+    document.getElementById('prog2-fill').style.width = p2 + '%';
+  }
+
+  // Init
+  updateDashboard();
+</script>
+</body>
+</html>

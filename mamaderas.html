@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Preparación de Mamaderas (Guiada)</title>
+    <!-- Tippy.js CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/tippy.js@6/dist/tippy.css" />
+    <!-- Librería de Iconos Phosphor -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        /* ==========================================================================
+           1. NUEVO TEMA VISUAL (ESTILO PLANIFICADOR NUTRICIONAL)
+           ========================================================================== */
+
+        /* --- PALETA DE COLORES Y FUENTES --- */
+        :root {
+            --primary-dark: #1c1d21;
+            --accent-orange: #e87a3d;
+            --accent-teal: #4c9a9b;
+            --accent-yellow: #f59e0b;
+            --accent-green: #48bb78;
+            --text-light: #f0f0f0;
+            --text-muted-light: rgba(240, 240, 240, 0.7);
+            --glass-bg: rgba(28, 29, 33, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-bg-darker: rgba(0, 0, 0, 0.25);
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        /* --- ESTILOS GENERALES Y LAYOUT --- */
+        body {
+            font-family: 'Poppins', -apple-system, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            color: var(--text-light);
+            background-image: url('https://i.postimg.cc/bwd1p28N/Image-fx-6.png');
+            background-size: cover;
+            background-position: center center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-color: var(--primary-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 20px auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35);
+            padding: 25px 30px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            color: var(--text-light);
+            margin-bottom: 10px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+        .subtitle {
+            text-align: center;
+            font-size: 0.9em;
+            color: var(--accent-teal);
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        h2.section-title-styled {
+            font-family: 'Poppins', sans-serif;
+            background-color: rgba(232, 122, 61, 0.1);
+            border-left: 5px solid var(--accent-orange);
+            padding: 12px 18px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            color: var(--accent-orange);
+            font-weight: 600;
+            border-radius: 0 6px 6px 0;
+        }
+        h3 { 
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1em;
+            font-weight: 500;
+            color: var(--accent-teal); 
+            margin-top: 10px; 
+            margin-bottom: 15px;
+        }
+        
+        /* --- ASISTENTE (WIZARD) --- */
+        #wizard-progress { display: flex; justify-content: space-between; margin-bottom: 30px; position: relative; }
+        #wizard-progress::before { content: ''; position: absolute; top: 50%; left: 0; width: 100%; height: 2px; background-color: var(--glass-border); transform: translateY(-50%); z-index: 1; }
+        .step-indicator {
+            width: 30px; height: 30px; border-radius: 50%; background-color: var(--primary-dark);
+            border: 2px solid var(--glass-border); display: flex; align-items: center; justify-content: center;
+            font-weight: 600; color: var(--text-muted-light); transition: all 0.3s ease;
+            position: relative; z-index: 2; cursor: default;
+        }
+        .step-indicator::after {
+            content: attr(data-step-name); position: absolute; top: 130%;
+            font-size: 0.7em; color: var(--text-muted-light); white-space: nowrap; opacity: 0.7;
+        }
+        .step-indicator.active { border-color: var(--accent-orange); color: var(--accent-orange); }
+        .step-indicator.completed { background-color: var(--accent-orange); border-color: var(--accent-orange); color: var(--text-light); }
+        .step-indicator.hidden-step { display: none; }
+
+        .wizard-step { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .wizard-step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #wizard-navigation { display: flex; justify-content: space-between; margin-top: 30px; border-top: 1px solid var(--glass-border); padding-top: 20px; }
+        #wizard-navigation button {
+            padding: 10px 25px; border-radius: 6px; border: none; cursor: pointer;
+            font-size: 1em; font-weight: 500; transition: all 0.2s;
+        }
+        #wizard-prev-btn { background-color: #495057; color: var(--text-light); }
+        #wizard-prev-btn:hover { background-color: #5a6268; }
+        #wizard-next-btn { background-color: var(--accent-orange); color: var(--text-light); }
+        #wizard-next-btn:hover { background-color: #ff8c4f; }
+        #btnGuardarPdfWizard { background-color: var(--accent-teal); color: var(--text-light); }
+        #btnGuardarPdfWizard:hover { background-color: #5bc0c1; }
+
+        /* --- TABLAS --- */
+        .table-wrapper { overflow-x: auto; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9em; }
+        th, td { border: 1px solid var(--glass-border); padding: 10px 8px; text-align: center; vertical-align: middle; }
+        th { background-color: var(--glass-bg-darker); color: var(--text-light); font-weight: 600; white-space: nowrap; }
+        
+        /* --- FORMULARIOS --- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 25px; }
+        .form-grid .full-width { grid-column: 1 / -1; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-muted-light); }
+        input[type="text"], input[type="number"], select, .recommendations-area textarea {
+            width: 100%; padding: 10px 12px;
+            border: 1px solid var(--glass-border); border-radius: 6px; box-sizing: border-box;
+            background-color: var(--glass-bg-darker); color: var(--text-light);
+            font-family: 'Poppins', sans-serif; font-size: 1em;
+            transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus, .recommendations-area textarea:focus {
+            border-color: var(--accent-orange); box-shadow: 0 0 0 3px rgba(232, 122, 61, 0.4); outline: none;
+        }
+        input[disabled], select[disabled], .recommendations-area textarea[disabled] { background-color: rgba(0,0,0,0.3); cursor: not-allowed; opacity: 0.6; }
+        select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%23f0f0f0'%3E%3Cpath fill-rule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clip-rule='evenodd'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25em 1.25em; padding-right: 2.5rem; }
+        .concentration-group select { margin-bottom: 4px; }
+        #kcalDisplay { font-size: 0.85em; color: var(--accent-teal); font-weight: 600; min-height: 1.3em; padding-top: 2px; }
+        .usda-button { font-size: 0.85em; padding: 5px 10px; background-color: var(--accent-teal); color: white; border: none; border-radius: 5px; text-decoration: none; display: inline-block; cursor: pointer; transition: background-color 0.2s ease; margin-top: 8px; }
+        .usda-button:hover { background-color: #5bc0c1; }
+        
+        /* --- TARJETAS DE RESULTADO --- */
+        .results-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-top: 10px; margin-bottom: 20px; }
+        .result-card { background: var(--glass-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 10px; padding: 20px 25px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); display: flex; flex-direction: column; position: relative; }
+        .card-icon { position: absolute; top: 18px; right: 20px; opacity: 0.5; }
+        /* === INICIO DE LA MODIFICACIÓN: CSS Corregido para Iconos === */
+        .card-icon svg {
+            width: 2.4em;
+            height: 2.4em;
+        }
+        /* === FIN DE LA MODIFICACIÓN === */
+        .card-title { font-size: 0.85em; color: var(--text-muted-light); margin-bottom: 10px; font-weight: 500; }
+        .card-value { font-size: 2.5em; font-weight: 600; line-height: 1.1; margin-bottom: 5px; }
+        .value-req-hidricos { color: #60a5fa; } .value-vol-formula { color: #34d399; } .value-medidas-polvo { color: var(--accent-yellow); } .value-agua-toma { color: #a78bfa; } .value-numero-tomas { color: #fb923c; } 
+        .card-unit { font-size: 0.8em; color: var(--text-muted-light); margin-bottom: 12px; }
+        .card-explanation { font-size: 0.78em; color: var(--text-muted-light); line-height: 1.45; margin-top: auto; }
+        .card-explanation .formula-values { color: var(--accent-teal); font-weight: 600; }
+
+        /* --- SECCIONES DE CONTENIDO ADICIONAL --- */
+        .content-section { margin-top: 30px; padding: 20px 25px; background: var(--glass-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--glass-border); border-radius: 8px; }
+        .content-section ol { padding-left: 25px; margin-bottom: 0; list-style-type: decimal; }
+        .content-section li { margin-bottom: 10px; line-height: 1.7; color: var(--text-light); }
+        .content-section strong { color: var(--accent-yellow); font-weight: 600; }
+        .content-section p small { display: block; margin-top: 15px; font-size: 0.9em; color: var(--text-muted-light); }
+        .recommendations-area { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--glass-border); }
+        .recommendations-area h3 { color: var(--accent-teal); }
+        
+        /* --- SECCIÓN AC --- */
+        #acSection label { font-weight: 500; color: var(--text-muted-light); }
+        #btnCalcularDistribucionAC { padding: 10px 18px; font-size: 0.95em; font-weight: 600; background-color: var(--accent-orange); color: white; border: none; border-radius: 6px; cursor: pointer; transition: background-color 0.2s ease; width: 100%; margin-top: 10px; }
+        #btnCalcularDistribucionAC:hover { background-color: #ff8c4f; }
+        #btnCalcularDistribucionAC:disabled { background-color: #343a40; color: #6c757d; }
+        #acInfoMessage { margin-top: 12px; padding: 10px 12px; background-color: rgba(76, 154, 155, 0.15); border-left: 4px solid var(--accent-teal); border-radius: 4px; }
+        #acResultadosDistribucion { margin-top: 18px; padding: 10px 0; border-top: 1px dashed var(--glass-border); }
+        #acResultadosDistribucion strong { color: var(--accent-teal); }
+        #acRecomendacionesGenerales { margin-bottom: 20px; padding: 15px 20px; background-color: rgba(76, 154, 155, 0.1); border-left: 4px solid var(--accent-teal); border-radius: 4px; }
+        #acRecomendacionesGenerales h4 { margin-top: 0; margin-bottom: 12px; color: var(--accent-teal); font-size: 1.1em; }
+        #acRecomendacionesGenerales p { color: var(--text-muted-light); }
+        #acRecomendacionesGenerales p strong { color: var(--text-light); }
+        
+        /* --- ESTILOS TOUR Y MODAL --- */
+        #tourOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); z-index: 9998; display: none; }
+        .tour-highlight { position: relative; z-index: 9999; box-shadow: 0 0 15px 8px rgba(255, 255, 255, 0.4), 0 0 0 9999px rgba(0, 0, 0, 0.8); border-radius: 6px; transition: box-shadow 0.3s ease-in-out; }
+        .tippy-box[data-theme~='tour-theme'] { font-family: 'Poppins', sans-serif; background-color: var(--primary-dark); color: var(--text-light); border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); max-width: 450px !important; border: 1px solid var(--glass-border); }
+        .tippy-box[data-theme~='tour-theme'] .tippy-arrow { color: var(--primary-dark); }
+        .tippy-box[data-theme~='tour-theme'] strong { color: var(--accent-orange); }
+        .tippy-box[data-theme~='tour-theme'] code { background-color: var(--glass-bg-darker); color: var(--accent-teal); padding: 2px 5px; border-radius: 4px; }
+        .tour-tooltip-title { font-size: 1.2em; margin-bottom: 10px; color: var(--text-light); border-bottom: 1px solid var(--glass-border); padding-bottom: 8px; }
+        .tour-button { background-color: var(--accent-orange); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: 600; transition: background-color 0.2s ease; }
+        .tour-button:hover { background-color: #ff8c4f; }
+        #welcomeModal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); z-index: 10001; display: flex; justify-content: center; align-items: center; }
+        .modal-content { background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border: 1px solid var(--glass-border); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.35); padding: 25px 30px; border-radius: 10px; text-align: center; max-width: 90%; width: 400px; }
+        .modal-content h2 { margin-top: 0; color: var(--text-light); }
+        .modal-content p { color: var(--text-muted-light); margin-bottom: 25px; }
+        .modal-buttons { display: flex; flex-direction: column; gap: 12px; }
+        .modal-buttons button { width: 100%; padding: 12px 20px; font-size: 1em; font-weight: 600; border-radius: 6px; cursor: pointer; border: none; transition: background-color 0.2s ease; }
+        #btnIniciarTourModal { background-color: var(--accent-orange); color: white; }
+        #btnSaltarTourModal { background-color: #495057; color: white; }
+        #error-message { color: #f87171; background-color: rgba(220, 38, 38, 0.15); border: 1px solid rgba(220, 38, 38, 0.3); padding: 12px; border-radius: 6px; margin-bottom: 20px; text-align: center; display: none; }
+        
+        /* ==========================================================================
+           2. ESTILOS RESPONSIVOS PARA MÓVILES
+           ========================================================================== */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 15px; }
+            h1 { font-size: 1.6em; }
+            .form-grid { grid-template-columns: 1fr; }
+            .results-cards-grid { grid-template-columns: 1fr 1fr; }
+            .card-value { font-size: 2em; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 5px; }
+            .container { padding: 10px; }
+            .results-cards-grid { grid-template-columns: 1fr; }
+            #wizard-navigation { flex-direction: column; gap: 10px; }
+            #wizard-navigation button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div id="welcomeModal">
+        <div class="modal-content">
+            <h2>Bienvenido/a</h2>
+            <p>¿Deseas un tour guiado para aprender a usar la calculadora?</p>
+            <div class="modal-buttons">
+                <button id="btnIniciarTourModal">Sí, iniciar tour</button>
+                <button id="btnSaltarTourModal">No, usar la calculadora</button>
+            </div>
+        </div>
+    </div>
+    <div id="tourOverlay"></div> 
+
+    <div class="container">
+        <h1>Calculadora de Mamaderas</h1>
+        <p class="subtitle">Cátedra de Nutrición Infantil 2025</p>
+        
+        <div id="wizard-container">
+            <!-- Barra de Progreso del Wizard -->
+            <div id="wizard-progress">
+                <div class="step-indicator" data-step-name="Datos">1</div>
+                <div class="step-indicator" data-step-name="Fórmula">2</div>
+                <div class="step-indicator hidden-step" data-step-name="AC">3</div>
+                <div class="step-indicator" data-step-name="Resultados">4</div>
+            </div>
+            
+            <div id="error-message"></div>
+
+            <!-- Paso 1: Datos del Bebé -->
+            <div class="wizard-step">
+                <h2 class="section-title-styled">1) Datos del Bebé</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nombre">Nombre (Opcional)</label>
+                        <input type="text" id="nombre" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="meses">Edad (Meses)</label>
+                        <input type="number" id="meses" min="0" required disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="kg">Peso (Kg)</label>
+                        <input type="text" inputmode="decimal" pattern="[0-9]*\.?[0-9]*" id="kg" min="0" required disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="calorias">Calorías Totales (VCT/día)</label>
+                        <input type="number" id="calorias" min="0" required disabled>
+                        <a href="https://www.nal.usda.gov/human-nutrition-and-food-safety/dri-calculator" target="_blank" class="usda-button" id="usdaLink" style="pointer-events: none; opacity: 0.7;">Usar Calculadora USDA DRI</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 2: Configuración de Fórmula -->
+            <div class="wizard-step">
+                <h2 class="section-title-styled">2) Configuración de la Fórmula</h2>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="factorReqHidricos">Factor Req. Hídricos (ml/kcal)</label>
+                        <select id="factorReqHidricos" disabled>
+                            <option value="1">1</option><option value="1.1">1.1</option><option value="1.2">1.2</option><option value="1.3">1.3</option><option value="1.4">1.4</option><option value="1.5" selected>1.5</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="formulaElegida">Tipo de Fórmula</label>
+                        <select id="formulaElegida" disabled>
+                            <option value="">-- Seleccione --</option><option value="inicio">Inicio</option><option value="continuacion">Continuación</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="concentracion">Concentración (%)</label>
+                        <select id="concentracion" disabled><option value="">-- F. Primero --</option></select>
+                        <span id="kcalDisplay"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="numeroTomas">Número de Tomas/día</label>
+                        <select id="numeroTomas" disabled>
+                            <option value="">-- Sel. --</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Paso 3: Alimentación Complementaria (Condicional) -->
+            <div class="wizard-step">
+                <div id="acSection">
+                    <h2 class="section-title-styled">3) Alimentación Complementaria (AC)</h2>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="rangoEdadAC">Rango de Edad del Bebé:</label>
+                            <select id="rangoEdadAC" disabled></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="porcentajeACUtilizar">% de AC a utilizar (del VCT):</label>
+                            <input type="number" id="porcentajeACUtilizar" min="0" max="100" disabled>
+                        </div>
+                        <div class="form-group full-width">
+                            <button id="btnCalcularDistribucionAC" onclick="calcularDistribucionCaloriasAC()" disabled>Calcular Distribución AC</button>
+                        </div>
+                    </div>
+                    <div id="acInfoMessage" style="display: none;"></div>
+                    <div id="acResultadosDistribucion" style="display: none;">
+                        <p>Calorías de AC: <strong id="resCaloriasAC">-</strong> kcal/día</p>
+                        <p>Calorías para Fórmula: <strong id="resCaloriasFormula">-</strong> kcal/día</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Paso 4: Resultados -->
+            <div class="wizard-step">
+                 <h2 class="section-title-styled">4) Resultados y Plan de Alimentación</h2>
+                 <div class="results-container" id="resultadosDiv">
+                    <div class="results-cards-grid">
+                        <div class="result-card"><div class="card-title">Req. Hídricos</div><div class="card-value value-req-hidricos" id="resReqHidricosTotales"></div><div class="card-unit">ml/día</div><div class="card-explanation" id="explReqHidricos"></div></div>
+                        <div class="result-card"><div class="card-icon"><i class="ph-fill ph-baby-bottle"></i></div><div class="card-title">Vol. Fórmula</div><div class="card-value value-vol-formula" id="resMlTotalFormula"></div><div class="card-unit">ml/día</div><div class="card-explanation" id="explVolTotalFormula"></div></div>
+                        <div class="result-card"><div class="card-icon"><i class="ph-fill ph-spoon"></i></div><div class="card-title">Medidas/Toma</div><div class="card-value value-medidas-polvo" id="resMedidasPorToma"></div><div class="card-unit">medidas</div><div class="card-explanation" id="explMedidasPorToma"></div></div>
+                        <div class="result-card"><div class="card-icon"><i class="ph-fill ph-cup"></i></div><div class="card-title">Agua/Toma</div><div class="card-value value-agua-toma" id="resAguaPorToma"></div><div class="card-unit">ml</div><div class="card-explanation" id="explAguaPorToma"></div></div>
+                        <div class="result-card"><div class="card-title">N° de Tomas</div><div class="card-value value-numero-tomas" id="resNumeroTomas"></div><div class="card-unit">tomas/día</div><div class="card-explanation" id="explNumeroTomas"></div></div>
+                    </div>
+                 </div>
+
+                 <div id="pdfPrintAreaContainer">
+                    <div id="acRecomendacionesGenerales" class="content-section" style="display: none;">
+                        <h4>Recomendaciones Generales de AC:</h4>
+                        <p id="acConsistenciaInfo"></p><p id="acNumComidasInfo"></p><p id="acKcalInfo"></p>
+                    </div>
+                    <div class="content-section" id="feedingScheduleSectionDiv">
+                        <h3>Planificador Diario de Tomas</h3>
+                        <div id="scheduleItemsContainer"></div>
+                        <div class="recommendations-area">
+                            <h3>Recomendaciones Adicionales:</h3>
+                            <textarea id="professionalRecommendations" rows="3" placeholder="Escriba aquí recomendaciones específicas..." disabled></textarea>
+                            <p id="recommendations-text-pdf" style="display: none;"></p>
+                        </div>
+                    </div>
+                    <div class="content-section" id="preparationStepsDiv">
+                        <h3>Pasos de Preparación (por toma):</h3>
+                        <ol id="stepsList"></ol>
+                        <p><small>* Guía general. Siga las instrucciones del fabricante y las de su pediatra.</small></p>
+                    </div>
+                 </div>
+            </div>
+
+            <!-- Navegación del Wizard -->
+            <div id="wizard-navigation">
+                <button id="wizard-prev-btn">Anterior</button>
+                <button id="wizard-next-btn">Siguiente</button>
+                <button id="btnGuardarPdfWizard" onclick="guardarComoPDF()">Guardar Informe en PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/@popperjs/core@2/dist/umd/popper.min.js"></script>
+    <script src="https://unpkg.com/tippy.js@6/dist/tippy.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // --- SECCIÓN DE DECLARACIÓN DE ELEMENTOS ---
+        const selectFormula = document.getElementById('formulaElegida'), selectConcentracion = document.getElementById('concentracion'), kcalDisplay = document.getElementById('kcalDisplay'), inputMeses = document.getElementById('meses'), selectNumeroTomas = document.getElementById('numeroTomas'), resultsDiv = document.getElementById('resultadosDiv'), preparationStepsDiv = document.getElementById('preparationStepsDiv'), stepsList = document.getElementById('stepsList'), feedingScheduleSectionDiv = document.getElementById('feedingScheduleSectionDiv'), scheduleItemsContainer = document.getElementById('scheduleItemsContainer'), professionalRecommendations = document.getElementById('professionalRecommendations'), acSection = document.getElementById('acSection'), selectRangoEdadAC = document.getElementById('rangoEdadAC'), inputPorcentajeAC = document.getElementById('porcentajeACUtilizar'), btnCalcularDistribucionAC = document.getElementById('btnCalcularDistribucionAC'), acInfoMessage = document.getElementById('acInfoMessage'), acResultadosDistribucionDiv = document.getElementById('acResultadosDistribucion'), resCaloriasACDisplay = document.getElementById('resCaloriasAC'), resCaloriasFormulaDisplay = document.getElementById('resCaloriasFormula'), acRecomendacionesGeneralesDiv = document.getElementById('acRecomendacionesGenerales'), acConsistenciaInfoP = document.getElementById('acConsistenciaInfo'), acNumComidasInfoP = document.getElementById('acNumComidasInfo'), acKcalInfoP = document.getElementById('acKcalInfo'), inputNombre = document.getElementById('nombre'), inputKg = document.getElementById('kg'), inputCalorias = document.getElementById('calorias'), usdaLink = document.getElementById('usdaLink'), selectFactorReqHidricos = document.getElementById('factorReqHidricos'), pdfPrintAreaContainer = document.getElementById('pdfPrintAreaContainer'), errorMessageDiv = document.getElementById('error-message');
+        
+        // --- LÓGICA DEL WIZARD ---
+        const wizardSteps = document.querySelectorAll('.wizard-step'), progressIndicators = document.querySelectorAll('.step-indicator'), prevBtn = document.getElementById('wizard-prev-btn'), nextBtn = document.getElementById('wizard-next-btn'), savePdfBtnWizard = document.getElementById('btnGuardarPdfWizard');
+        let currentVisibleStepIndex = 0; let visibleSteps = [0, 1, 3];
+        const updateWizardUI = () => {
+            const currentStep = visibleSteps[currentVisibleStepIndex];
+            wizardSteps.forEach((step, index) => step.classList.toggle('active', index === currentStep));
+            progressIndicators.forEach((indicator, index) => {
+                indicator.classList.remove('active', 'completed');
+                if (visibleSteps.slice(0, currentVisibleStepIndex).includes(index)) indicator.classList.add('completed');
+                else if (index === currentStep) indicator.classList.add('active');
+            });
+            prevBtn.style.display = currentVisibleStepIndex === 0 ? 'none' : 'inline-block';
+            nextBtn.style.display = currentVisibleStepIndex === visibleSteps.length - 1 ? 'none' : 'inline-block';
+            savePdfBtnWizard.style.display = currentVisibleStepIndex === visibleSteps.length - 1 ? 'inline-block' : 'none';
+        };
+        const manageConditionalSteps = () => {
+            const meses = parseFloat(inputMeses.value);
+            const acStepIndicator = progressIndicators[2];
+            if (!isNaN(meses) && meses >= 6) { visibleSteps = [0, 1, 2, 3]; acStepIndicator.classList.remove('hidden-step'); } 
+            else { visibleSteps = [0, 1, 3]; acStepIndicator.classList.add('hidden-step'); }
+            if (currentVisibleStepIndex >= visibleSteps.length) currentVisibleStepIndex = visibleSteps.length - 1;
+            updateWizardUI();
+        };
+        nextBtn.addEventListener('click', () => {
+            const currentStep = visibleSteps[currentVisibleStepIndex];
+            const isLastInputStep = currentVisibleStepIndex === visibleSteps.length - 2;
+            if (isLastInputStep) {
+                if (calcularTodo(true)) { currentVisibleStepIndex++; updateWizardUI(); }
+            } else { if (currentVisibleStepIndex < visibleSteps.length - 1) { currentVisibleStepIndex++; updateWizardUI(); } }
+        });
+        prevBtn.addEventListener('click', () => { if (currentVisibleStepIndex > 0) { currentVisibleStepIndex--; updateWizardUI(); } });
+        
+        let vctTotalOriginal = 0, caloriasParaFormulaEfectivas = 0, distribucionAcCalculada = false, seUsoACParaCalculoActual = false;
+        
+        function displayError(message) { errorMessageDiv.textContent = message; errorMessageDiv.style.display = 'block'; }
+        function clearError() { errorMessageDiv.style.display = 'none'; }
+        
+        inputMeses.addEventListener('input', function() { if(!tourInProgress) manageConditionalSteps(); else actualizarTooltipNumeroTomas(); });
+        
+        // --- LÓGICA DE LA CALCULADORA (AJUSTADA) ---
+        function calcularTodo(isWizardCall = false) {
+            clearError();
+            const meses = parseFloat(inputMeses.value); vctTotalOriginal = parseFloat(inputCalorias.value); 
+            if (isNaN(meses) || isNaN(vctTotalOriginal) || vctTotalOriginal <= 0) { if (!tourInProgress) displayError("Complete los campos de Meses y Calorías (>0)."); return false; }
+            seUsoACParaCalculoActual = false; let caloriasParaFormula = vctTotalOriginal;
+            if (meses >= 6) { if (!distribucionAcCalculada) { if (!tourInProgress) displayError("Para bebés de 6+ meses, calcule primero la 'Distribución AC' en el paso 3."); return false; } caloriasParaFormula = caloriasParaFormulaEfectivas; seUsoACParaCalculoActual = true; mostrarRecomendacionesACGenerales(); }
+            const currentFactorReqHidricos = parseFloat(selectFactorReqHidricos.value); const currentNumeroTomas = parseInt(selectNumeroTomas.value); const currentKcalPer100ml = parseFloat(selectConcentracion.options[selectConcentracion.selectedIndex]?.dataset.kcal100ml);
+            if (isNaN(currentFactorReqHidricos) || !selectFormula.value || !currentKcalPer100ml || !currentNumeroTomas) { if (!tourInProgress) displayError("Complete todos los campos de configuración de la fórmula."); return false; }
+            if (caloriasParaFormula <= 0) { if (!tourInProgress) displayError("Las calorías para fórmula son 0 o negativas. No se pueden calcular mamaderas."); return false; }
+            const reqHidricosTotales = caloriasParaFormula * currentFactorReqHidricos; const currentKcalPerMl = currentKcalPer100ml / 100; const mlTotalFormulaDia = caloriasParaFormula / currentKcalPerMl; const mlTotalFormulaPorTomaObjetivo = mlTotalFormulaDia / currentNumeroTomas; let currentMedidasPorTomaCalculadas = Math.round((mlTotalFormulaPorTomaObjetivo / 30) * 2) / 2; if (currentMedidasPorTomaCalculadas === 0 && mlTotalFormulaPorTomaObjetivo > 0) currentMedidasPorTomaCalculadas = 0.5; const currentAguaPorTomaCalculada = currentMedidasPorTomaCalculadas * 30;
+            document.getElementById('resReqHidricosTotales').textContent = reqHidricosTotales.toFixed(0); document.getElementById('resMlTotalFormula').textContent = mlTotalFormulaDia.toFixed(0); document.getElementById('resMedidasPorToma').textContent = currentMedidasPorTomaCalculadas.toFixed(1); document.getElementById('resAguaPorToma').textContent = currentAguaPorTomaCalculada.toFixed(0); document.getElementById('resNumeroTomas').textContent = currentNumeroTomas; 
+            generarPasosPreparacion(currentAguaPorTomaCalculada, currentMedidasPorTomaCalculadas); generarPlanificadorTomas(currentNumeroTomas, currentMedidasPorTomaCalculadas, currentAguaPorTomaCalculada, caloriasParaFormula);
+            return true;
+        }
+
+        // --- LÓGICA DE GENERACIÓN DE PDF (MODIFICADA) ---
+        function guardarComoPDF() {
+            const { jsPDF } = window.jspdf;
+            const clone = pdfPrintAreaContainer.cloneNode(true);
+            
+            clone.style.width = '900px';
+            clone.style.padding = '40px';
+            clone.style.background = 'white';
+            clone.style.color = '#2d3748';
+            
+            const nombrePaciente = inputNombre.value || 'No especificado', pesoPaciente = inputKg.value, mesesPaciente = inputMeses.value;
+            const headerHTML = `<div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="font-family: Poppins, sans-serif; color: #2c5282; font-size: 24px; margin: 0;">Plan de Alimentación</h1>
+                <p style="font-size: 14px; color: #4a5568; margin: 5px 0 0 0;">
+                    <strong>Paciente:</strong> ${nombrePaciente} | <strong>Peso:</strong> ${pesoPaciente} kg | <strong>Edad:</strong> ${mesesPaciente} meses
+                </p>
+            </div>`;
+            clone.insertAdjacentHTML('afterbegin', headerHTML);
+            
+            clone.querySelectorAll('.content-section').forEach(el => {
+                el.style.background = '#f7fafc';
+                el.style.border = '1px solid #e2e8f0';
+                el.style.borderRadius = '8px';
+                el.style.color = '#2d3748';
+                el.style.boxShadow = 'none';
+                el.style.backdropFilter = 'none';
+            });
+            
+            const acSectionClone = clone.querySelector('#acRecomendacionesGenerales');
+            if (acSectionClone.style.display !== 'none') {
+                acSectionClone.style.background = '#e6fffa';
+                acSectionClone.style.borderLeft = '4px solid #38b2ac';
+            }
+
+            clone.querySelectorAll('h3, h4').forEach(h => { h.style.color = '#2c5282'; h.style.borderBottom = '1px solid #e2e8f0'; h.style.paddingBottom = '8px'; });
+            clone.querySelectorAll('strong').forEach(s => s.style.color = '#c05621'); // Darker orange for better contrast
+            clone.querySelectorAll('p, li').forEach(p => p.style.color = '#4a5568');
+
+            clone.querySelectorAll('table th').forEach(th => {
+                th.style.backgroundColor = '#edf2f7';
+                th.style.color = '#2d3748';
+                th.style.border = '1px solid #e2e8f0';
+            });
+            clone.querySelectorAll('table td').forEach(td => {
+                td.style.backgroundColor = 'transparent';
+                td.style.color = '#4a5568';
+                td.style.border = '1px solid #e2e8f0';
+            });
+            
+            const recommendationsText = professionalRecommendations.value.trim();
+            const recommendationsArea = clone.querySelector('.recommendations-area');
+            const recommendationsTextP = clone.querySelector('#recommendations-text-pdf');
+            recommendationsArea.querySelector('textarea').style.display = 'none';
+            recommendationsTextP.style.display = 'block';
+            recommendationsTextP.style.whiteSpace = 'pre-wrap';
+            recommendationsTextP.style.fontSize = '14px';
+            recommendationsTextP.style.color = '#4a5568';
+            recommendationsTextP.style.padding = '10px';
+            recommendationsTextP.style.background = '#fff';
+            recommendationsTextP.style.border = '1px solid #e2e8f0';
+            recommendationsTextP.style.borderRadius = '4px';
+            recommendationsTextP.textContent = recommendationsText || 'No se añadieron recomendaciones.';
+            
+            document.body.appendChild(clone);
+            html2canvas(clone, { scale: 2 }).then(canvas => {
+                document.body.removeChild(clone);
+                const imgData = canvas.toDataURL('image/png'); const pdf = new jsPDF('p', 'mm', 'a4'); const pdfWidth = pdf.internal.pageSize.getWidth(); const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight); pdf.save(`Plan_${nombrePaciente.replace(/\s/g, '_')}.pdf`);
+            });
+        }
+        
+        // --- TOUR Y LÓGICA DE INICIALIZACIÓN ---
+        let tourInProgress = false;
+        function enableAllFunctionality() { /* Lógica del tour, no crítica para la app base */ }
+        function initTour() {
+             document.getElementById('welcomeModal').style.display = 'none';
+             const elementIds = [ 'nombre', 'meses', 'kg', 'calorias', 'usdaLink', 'factorReqHidricos', 'formulaElegida', 'concentracion', 'numeroTomas', 'rangoEdadAC', 'porcentajeACUtilizar', 'btnCalcularDistribucionAC', 'professionalRecommendations' ];
+             elementIds.forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = false; if (el.tagName === 'A') { el.style.pointerEvents = 'auto'; el.style.opacity = '1'; } } });
+             manageConditionalSteps();
+        }
+        document.getElementById('btnIniciarTourModal').addEventListener('click', () => { /* Lógica del tour */ });
+        document.getElementById('btnSaltarTourModal').addEventListener('click', initTour);
+        document.addEventListener('DOMContentLoaded', initTour);
+        
+        // --- LÓGICA ORIGINAL DE LA APP (SIN ALTERACIONES FUNCIONALES) ---
+        const concentracionesPorTipo = { inicio: [ { text: "13,5%", value: "13.5", kcal100ml: 67.5 }, { text: "18%", value: "18", kcal100ml: 74 } ], continuacion: [ { text: "15%", value: "15", kcal100ml: 69 }, { text: "20%", value: "20", kcal100ml: 80 } ] };
+        const rangosACConfig = { "0-5": { textoSelector: "< 6 meses (No AC)", porcentajeDefault: 0, min: 0, max: 0, habilitado: false, nota: "La AC no se recomienda antes de los 6 meses." }, "6-8": { textoSelector: "6 - 8 meses", porcentajeDefault: 35, min: 30, max: 40, habilitado: true, nota: "Para bebés de 6-8 meses, se sugiere que la AC aporte entre 30-40% del VCT." }, "9-11": { textoSelector: "9 - 11 meses", porcentajeDefault: 50, min: 50, max: 50, habilitado: true, nota: "Para bebés de 9-11 meses, se sugiere que la AC aporte ~50% del VCT." }, "12-23": { textoSelector: "12 - 23 meses", porcentajeDefault: 65, min: 60, max: 70, habilitado: true, nota: "Para bebés de 12-23 meses, se sugiere que la AC aporte entre 60-70% del VCT." } };
+        const datosRecomendacionesAC = [ { minMeses: 6, maxMeses: 6.99, consistencia: "<strong>Consistencia:</strong> Puré procesado o papillas espesas.", numComidas: "<strong>Comidas AC:</strong> 1-2 comidas principales al día." }, { minMeses: 7, maxMeses: 8.99, consistencia: "<strong>Consistencia:</strong> Alimentos desmenuzados, purés más gruesos.", numComidas: "<strong>Comidas AC:</strong> 2-3 comidas principales al día." }, { minMeses: 9, maxMeses: 11.99, consistencia: "<strong>Consistencia:</strong> Alimentos cortados en trozos pequeños.", numComidas: "<strong>Comidas AC:</strong> 3-4 comidas principales y 1-2 snacks opcionales." }, { minMeses: 12, maxMeses: 23.99, consistencia: "<strong>Consistencia:</strong> Consistencia familiar, adaptando cortes.", numComidas: "<strong>Comidas AC:</strong> 3-4 comidas principales y 1-2 snacks."} ];
+        selectFormula.addEventListener('change', function() { const tipo = this.value; selectConcentracion.innerHTML = '<option value="">-- Sel. --</option>'; if (tipo && concentracionesPorTipo[tipo]) { concentracionesPorTipo[tipo].forEach(opcion => { const optionEl = document.createElement('option'); optionEl.value = opcion.value; optionEl.textContent = opcion.text; optionEl.dataset.kcal100ml = opcion.kcal100ml; selectConcentracion.appendChild(optionEl); }); if(!tourInProgress) selectConcentracion.disabled = false; } else { selectConcentracion.disabled = true; selectConcentracion.innerHTML = '<option value="">-- F. Primero --</option>'; } const selectedOption = selectConcentracion.options[selectConcentracion.selectedIndex]; if (selectedOption && selectedOption.value) { kcalDisplay.textContent = `(${parseFloat(selectedOption.dataset.kcal100ml).toFixed(1)} kcal/100ml)`; } else { kcalDisplay.textContent = ''; } });
+        selectConcentracion.addEventListener('change', function() { const selectedOption = this.options[this.selectedIndex]; if (selectedOption && selectedOption.value) { kcalDisplay.textContent = `(${parseFloat(selectedOption.dataset.kcal100ml).toFixed(1)} kcal/100ml)`; } else { kcalDisplay.textContent = ''; } });
+        function popularSelectRangoEdadAC() { for (const key in rangosACConfig) { const optionEl = document.createElement('option'); optionEl.value = key; optionEl.textContent = rangosACConfig[key].textoSelector; selectRangoEdadAC.appendChild(optionEl); } } popularSelectRangoEdadAC();
+        selectRangoEdadAC.addEventListener('change', function() { if(!tourInProgress) actualizarCamposACPorRangoSeleccionado(); });
+        function actualizarCamposACPorRangoSeleccionado() { const config = rangosACConfig[selectRangoEdadAC.value]; if (config) { inputPorcentajeAC.value = config.porcentajeDefault; inputPorcentajeAC.min = config.min; inputPorcentajeAC.max = config.max; if(!tourInProgress) inputPorcentajeAC.disabled = !config.habilitado; acInfoMessage.textContent = config.nota; acInfoMessage.style.display = config.nota ? 'block' : 'none'; } distribucionAcCalculada = false; acResultadosDistribucionDiv.style.display = 'none'; }
+        function calcularDistribucionCaloriasAC() { vctTotalOriginal = parseFloat(document.getElementById('calorias').value); const porcentajeAC = parseFloat(inputPorcentajeAC.value); if (isNaN(vctTotalOriginal) || vctTotalOriginal <= 0) { alert("Error: Ingrese un VCT válido."); return; } if (isNaN(porcentajeAC) || porcentajeAC < inputPorcentajeAC.min || porcentajeAC > inputPorcentajeAC.max) { alert(`Error: El porcentaje de AC debe estar entre ${inputPorcentajeAC.min}% y ${inputPorcentajeAC.max}%.`); return; } const caloriasDeAC = vctTotalOriginal * (porcentajeAC / 100); caloriasParaFormulaEfectivas = vctTotalOriginal - caloriasDeAC; resCaloriasACDisplay.textContent = caloriasDeAC.toFixed(0); resCaloriasFormulaDisplay.textContent = caloriasParaFormulaEfectivas.toFixed(0); distribucionAcCalculada = true; acResultadosDistribucionDiv.style.display = 'block'; }
+        function mostrarRecomendacionesACGenerales() { const meses = parseFloat(inputMeses.value); acRecomendacionesGeneralesDiv.style.display = 'none'; if (isNaN(meses) || meses < 6 || !distribucionAcCalculada) return; const rec = datosRecomendacionesAC.find(r => meses >= r.minMeses && meses <= r.maxMeses); if (rec) { acConsistenciaInfoP.innerHTML = rec.consistencia; acNumComidasInfoP.innerHTML = rec.numComidas; acKcalInfoP.innerHTML = `<strong>Kcal de AC:</strong> ${resCaloriasACDisplay.textContent} kcal/día`; acRecomendacionesGeneralesDiv.style.display = 'block'; } }
+        function generarPasosPreparacion(aguaPorToma, medidasPolvo) { stepsList.innerHTML = `<li>Lavar bien manos y utensilios.</li><li>Hervir agua potable 1 min.</li><li>Dejar enfriar el agua hasta ~70°C.</li><li>Medir <strong>${aguaPorToma.toFixed(0)} ml</strong> de agua.</li><li>Agregar <strong>${medidasPolvo.toFixed(1)} medidas rasas</strong> de fórmula.</li><li>Cerrar y agitar hasta disolver.</li><li>Enfriar a ~37°C y verificar en la muñeca.</li><li>Administrar. Desechar sobrante después de 1 hora.</li>`; }
+        function generarPlanificadorTomas(numTomas, numMedidas, aguaToma, kcalFormula) { scheduleItemsContainer.innerHTML = ''; if (numTomas <= 0) return; let html = '<div class="table-wrapper"><table><thead><tr><th>Hora Est.</th><th>Preparación</th><th>Kcal/Toma</th></tr></thead><tbody>'; const intervalo = 24 / numTomas; const kcalPorToma = kcalFormula / numTomas; for (let i = 0; i < numTomas; i++) { let hora = 7 + i * intervalo; if (hora >= 24) hora -= 24; const horaStr = `${String(Math.floor(hora)).padStart(2, '0')}:${String(Math.round((hora % 1) * 60)).padStart(2, '0')}`; html += `<tr><td>${horaStr}</td><td>${numMedidas.toFixed(1)} med. + ${aguaToma.toFixed(0)}ml agua</td><td>${kcalPorToma.toFixed(0)} kcal</td></tr>`; } html += '</tbody></table></div>'; scheduleItemsContainer.innerHTML = html; }
+    </script>
+</body>
+</html>
